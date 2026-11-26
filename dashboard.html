@@ -108,7 +108,7 @@ main{padding:14px 18px 40px;min-width:0}
 .nnav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.nnav button{border:1px solid var(--line2);border-radius:16px;padding:6px 14px;background:none;font-weight:600;font-size:13px}.nnav button.go{margin-left:auto;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#1E1005;border:0}.nnav button:disabled{opacity:.45;cursor:not-allowed}
 #newapp .edzone{background:#F7F3EE;border-radius:12px;padding:12px 14px}
 #newapp #naPane .stabs[data-stkey="new"]>.stnav{display:none}#newapp #naPane .stabs[data-stkey="new"]>.stbody{border-radius:12px}
-#newapp[data-step="2"] #naMap,#newapp[data-step="2"] #naMapNote,#newapp[data-step="2"] #naAddRow,#newapp[data-step="2"] .ecard[data-st="Fields"] .ebody>.small:first-child{display:none !important}
+#newapp[data-step="2"] #naMap,#newapp[data-step="2"] #naMapNote,#newapp[data-step="2"] .namleg,#newapp[data-step="2"] #naAddRow,#newapp[data-step="2"] .ecard[data-st="Fields"] .ebody>.small:first-child{display:none !important}
 #newapp[data-step="3"] .ecard[data-st="Notes and packet"]:last-child{order:-1}
 #newapp #naPane>h2{display:none}
 .fynote{border:1px solid var(--acc);border-radius:13px;padding:3px 11px;background:rgba(255,180,90,.14);color:var(--acc);font-size:12px;font-weight:600}
@@ -346,6 +346,38 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
 /* D9h: confirmation after deleting an application, on Stages */
 .delnote{display:flex;gap:10px;align-items:baseline;margin:0 0 10px;padding:10px 14px;border-radius:10px;background:rgba(47,191,113,.14);border:1.5px solid #2FBF71;font-size:13.5px}.delnote b{color:#5BE39B;white-space:nowrap}.delnote span{flex:1}
 .delnote.bad{background:rgba(232,50,60,.14);border-color:#E8323C}.delnote.bad b{color:#FF8A80}.delnote button{background:none;border:0;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+
+/* ---- D9j (26 Nov): unlock a closed application; one look for fields on every map; field sizes chart ---- */
+.dbtn.amber{border-color:#8A6510;color:#FFC043;margin-right:6px}
+.unlk{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin:0 0 12px;padding:11px 14px;border-radius:12px;background:#33250C;border:2px solid #F0A202;color:#FBE7BD;font-size:13.5px;line-height:1.45}
+.unlk>i{flex:none;width:28px;height:28px;border-radius:50%;background:#F0A202;color:#2A1A00;font:800 18px/28px "Public Sans",sans-serif;text-align:center;font-style:normal}.unlk>div:first-of-type{flex:1;min-width:240px}
+.unlk b{color:#fff}.unlk>div>b:first-child{display:block;font-size:14.5px}.unlk ul{margin:6px 0 0;padding-left:18px}.unlk li{margin:3px 0}
+.unlk .ubar{display:flex;gap:8px;flex-wrap:wrap;width:100%;padding-left:40px}.unlk.on{align-items:center}
+.ubtn{border:1.5px solid #F0A202;border-radius:16px;padding:5px 14px;font-weight:700;font-size:13px;color:#FFD98A;background:none;cursor:pointer}.ubtn.go{background:#F0A202;color:#2A1A00}.ubtn:hover{filter:brightness(1.12)}
+/* map legend and the marked line of a fields table */
+.fmleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 2px;font-size:11.5px;color:var(--dim)}.fmleg span{display:inline-flex;align-items:center;gap:5px}.fmleg i{flex:none;display:inline-block;width:16px;height:11px;border-radius:2px;box-sizing:border-box}
+.fmleg i.in{background:rgba(255,180,90,.5);border:2px solid #FFB45A}.fmleg i.ot{border:1px solid #DCDCDC}.fmleg i.si{background:rgba(255,190,90,.35);border:2px solid #FF8C14;outline:2px solid #fff}.fmleg i.so{background:rgba(90,200,255,.22);border:2px dashed #8CDEFF}
+.fmleg i.ty1{border:2.5px solid #FF3C28}.fmleg i.ty2{border:0;border-top:2px dashed #FFAA96;height:0;margin-top:2px}
+tr[data-fk]{cursor:pointer}.fgrid tr[data-fk].fsel>td{background:#FFE9C4;box-shadow:inset 0 2px 0 #FF8C14,inset 0 -2px 0 #FF8C14}.fgrid tr[data-fk].fsel>td:first-child{box-shadow:inset 4px 0 0 #FF8C14,inset 0 2px 0 #FF8C14,inset 0 -2px 0 #FF8C14}
+.sctx tr[data-fk].fsel>td{background:rgba(255,140,20,.2);box-shadow:inset 0 1px 0 #FF8C14,inset 0 -1px 0 #FF8C14}.sctx tr[data-fk]:hover>td{background:rgba(255,255,255,.05)}.fgrid tr[data-fk]:not(.fsel):hover>td{background:#FAF1E4}
+#newapp .fmleg{color:#6A5B4B}#newapp .fmleg i.ot{border-color:#8a8f96}#newapp .fmleg i.si{outline-color:#777}
+#naMap[hidden]+.namleg{display:none}
+/* Explore · Farms: field sizes as bars */
+.fdc{min-width:200px;width:24%}
+.fbars{position:relative;display:flex;align-items:flex-end;gap:1px;height:34px;margin:2px 8px 3px 4px;padding-top:2px;border-bottom:1px solid var(--line2);cursor:pointer}
+.fbars i{flex:1 1 0;max-width:14px;min-width:1px;background:#7C8896;opacity:.8;border-radius:2px 2px 0 0;transition:transform .12s,background .12s;transform-origin:bottom}
+.fbars i.in{background:#FFB45A;opacity:1}.fbars i.hov{background:#fff;opacity:1;transform:scale(1.9,1.12);z-index:2;box-shadow:0 0 8px rgba(255,255,255,.7)}.fbars i.in.hov{background:#FFE2B0}
+.fbars i.sel{background:#fff;opacity:1;outline:2px solid #FF8C14;z-index:1}.fbars i:not(.in).sel{background:#BEEBFF;outline:2px dashed #8CDEFF}
+.fbars u{position:absolute;left:0;right:0;height:0;border-top:1.5px dotted rgba(255,255,255,.75);pointer-events:none}
+.fbars.big{height:96px;margin:6px 0 4px;gap:2px}.fbars.big i{max-width:24px;min-width:2px}.fbars em{position:absolute;font:500 10.5px "Public Sans",sans-serif;font-style:normal;color:var(--dim);pointer-events:none}.fbars em.t{right:0;top:-3px}.fbars em.a{right:0;transform:translateY(-3px);background:#141920;padding:0 4px;color:#fff}
+@media (prefers-reduced-motion:reduce){.fbars i{transition:none}}
+.ftip{position:fixed;z-index:60;pointer-events:none;background:#0B0E13;border:1px solid var(--acc);border-radius:8px;padding:4px 9px;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.6)}.ftip b{margin-right:7px;color:#fff}.ftip span{color:var(--dim)}
+.fcard{position:fixed;z-index:55;width:min(340px,calc(100vw - 16px));background:#141920;border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line));border-radius:12px;padding:10px 12px 10px;box-shadow:0 14px 40px rgba(0,0,0,.75)}
+.fcard .fx{position:absolute;right:6px;top:4px;background:none;border:0;color:var(--ink);font-size:20px;cursor:pointer}.fcard>.lnk{margin-top:8px}
+.ffh{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-top:2px}.ffh b{font:700 17px "Barlow Semi Condensed",sans-serif;color:#fff}.ffh span{font-size:12.5px;color:var(--dim)}
+.ffh .sw{flex:none;align-self:center;width:14px;height:11px;border-radius:2px;box-sizing:border-box}.ffh .sw.in{background:rgba(255,180,90,.5);border:2px solid #FFB45A}.ffh .sw.ot{background:rgba(90,200,255,.22);border:2px dashed #8CDEFF}
+.ffu{list-style:none;margin:6px 0 0;padding:0}.ffu li{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:12.5px}.ffu li>span{flex:1;min-width:0}.ffu small{display:block;color:var(--dim)}.ffu .n{flex:none}
+.fsel{margin:4px 0 10px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line);min-height:20px}.fpop h4 small{font-weight:500;margin-left:6px}
 
 /* ---- the classic app's own stylesheet, scoped to the editor inside the application page (generated by scope_css.py) ---- */
 .edzone.ed{--ink:#1A1D21; --muted:#4A525B; --line:#C9CED4; --soft:#E3E6EA; --bg:#F4F5F6; --blue:#17457A; --blue-bg:#E6EEF7;
@@ -3047,7 +3079,7 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
   // classic app (index.html) by build_dash.py: settings, sign-in, reading the applications, the forms and the field rows,
   // the flags, and the farm and field polygons. Nothing here writes to ArcGIS Online.
   // =====================================================================================================================
-  const D_BUILD = "D9i", D_DATE = "20 Nov 2026", CLASSIC = "index.html";
+  const D_BUILD = "D9j", D_DATE = "26 Nov 2026", CLASSIC = "index.html";
   const SCOL = ["#E4572E", "#F0A202", "#9BC53D", "#1B8A5A", "#0B7C8A", "#2A4FA8"];
   const sn = (k, cls) => '<i class="n' + (cls ? " " + cls : "") + '" style="--c:' + SCOL[k - 1] + '">' + k + "</i>";
   const filled = (v) => v != null && String(v).trim() !== "";
@@ -3312,6 +3344,25 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
   // The values listed for a stage are the fields of that stage's Map Viewer form (Intake: the classic app's own list),
   // in the same order and with the same labels as the classic view.
   // =====================================================================================================================
+  // ---- One look for fields on every map of the Dashboard (application page, Fields grid, New application, Explore · Farms) ----
+  // in the application: amber fill · other fields of the farm: thin grey outline · selected: a white casing (in the application) or a dashed
+  // blue outline (not in it). Red is kept for the three-year rule only. Labels differ the same way: bold white against italic pale blue.
+  const FM = {            // light = true on a light basemap (Topo), where the pale outlines and labels of the aerial look would not show
+    farm: (light) => ({ type: "simple-fill", color: [0, 0, 0, 0], outline: { color: light ? [26, 29, 33, 1] : [255, 255, 255, 0.9], width: light ? 2 : 1.6 } }),
+    field: (on, ty, light) => ({ type: "simple-fill", color: on ? [255, 180, 90, light ? 0.55 : 0.45] : [255, 255, 255, light ? 0.2 : 0.02],
+      outline: ty && on ? { color: [255, 60, 40, 1], width: 3.5 } : ty ? { color: [255, 170, 150, 0.9], width: 1.3, style: "short-dash" } : { color: on ? (light ? [214, 110, 0, 1] : [255, 180, 90, 1]) : (light ? [107, 116, 126, 1] : [220, 220, 220, 0.7]), width: on ? 2 : 1 } }),
+    label: (text, on, light) => on ? { type: "text", text, color: "#fff", haloColor: [6, 9, 12, 0.9], haloSize: 2, font: { size: 10, weight: "bold" } }
+      : { type: "text", text, color: light ? [70, 78, 87, 1] : [225, 225, 225, 0.9], haloColor: light ? [255, 255, 255, 1] : [6, 9, 12, 0.75], haloSize: light ? 1.5 : 1.2, font: { size: light ? 9 : 8 } },
+    // the selected field, drawn over the map: the symbols for its polygon
+    sel: (on, ty, light) => on ? [{ type: "simple-fill", color: [255, 190, 90, 0.3], outline: { color: light ? [20, 22, 26, 1] : [255, 255, 255, 1], width: 6.5 } }, { type: "simple-fill", color: [0, 0, 0, 0], outline: { color: ty ? [255, 60, 40, 1] : [255, 150, 30, 1], width: 2.5 } }]
+      : [{ type: "simple-fill", color: [90, 200, 255, light ? 0.3 : 0.22], outline: { color: light ? [0, 110, 180, 1] : [140, 222, 255, 1], width: 2.5, style: "dash" } }],
+    selLabel: (text, on, note, light) => on ? { type: "text", text, color: "#fff", haloColor: [150, 70, 0, 1], haloSize: 2.5, font: { size: 13, weight: "bold" } }
+      : { type: "text", text: text + (note ? "\n" + note : ""), color: light ? [0, 70, 120, 1] : [196, 236, 255, 1], haloColor: light ? [255, 255, 255, 1] : [6, 22, 34, 0.95], haloSize: 2, font: { size: 11, style: "italic" } },
+    // what the colours mean, under every map
+    legend: (o = {}) => '<p class="fmleg"><span><i class="in"></i>' + esc(o.inTxt || "in this application") + '</span><span><i class="ot"></i>other fields of the farm</span><span><i class="si"></i>selected</span><span><i class="so"></i>selected, ' + esc(o.outTxt || "not in this application") + "</span>" +
+      (o.ty ? '<span><i class="ty1"></i>limed and paid within three fiscal years</span><span><i class="ty2"></i>other fields limed in that time</span>' : "") + "</p>",
+    around: (g, f) => { try { return g.extent && g.extent.clone ? g.extent.clone().expand(f || 2.4) : g; } catch { return g; } }
+  };
   const STAGE_FORM = ["intake", "rank", "appr", "agr", "cvf", null];
   const STAGE_DOC = [["summary"], [], ["letter"], ["agreement"], ["cvf"], ["summary", "letter", "agreement", "cvf"]];
   const STAGE_FILES = [["app", "other", "lab"], ["other"], ["other"], ["agr"], ["cvf"], ["app", "agr", "cvf", "lab", "other"]];
@@ -3347,24 +3398,24 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
       const line = (l, v) => '<div class="row' + (v ? "" : " empty") + '"><label>' + e(l) + "</label><b>" + (v ? e(v) : "—") + "</b><em></em></div>";
       body = "<h3>Summary</h3>" + line("Outcome", r.ended ? r.statusText + (r.plain[0] ? " · " + r.plain[0] : "") : m.d === 6 ? "Closed" : "Not closed yet") + line("Official score", sc != null ? fmt(sc) : "") +
         line("Approved", apT != null ? fmt(apT) + " tons" + (apA != null ? " on " + fmt(apA) + " acres" : "") + (amt != null ? " · up to " + money(amt) : "") : "") + line("Reimbursed", paid != null ? money(paid) : "") +
-        (m.d === 6 ? '<p class="count">A closed application cannot be changed. Its files can still be attached or removed, under Files.</p>' : ""); }
+        (m.d === 6 ? '<p class="count">' + (canEdit(r) ? "This application is unlocked: open the stage or the Fields grid that holds the value to correct." : "A closed application is locked. To correct a value, use <b>Unlock to correct…</b> at the top of this page. Its files can be attached or removed at any time, under Files.") + "</p>" : ""); }
     const flags = (r.red.length || r.notes.length) ? '<div class="flags">' + r.red.map((t) => '<p class="fr">' + ICON.red + e(t) + "</p>").join("") + r.notes.map((t) => '<p class="fn">' + ICON.note + e(t) + "</p>").join("") + "</div>" : "";
     const needs = (k === m.d && m.need.length && m.d < 6) ? '<div class="needbox"><b>Needs input at this stage</b><ul>' + m.need.map((t) => "<li>" + e(t) + "</li>").join("") + "</ul></div>" : "";
     // fields
     const ef = (() => { try { return earlierFunding(r).out; } catch { return new Map(); } })();
     const ftab = m.flds.length ? "<table><tr><th>Field</th><th>ac</th><th>pH</th><th>t/ac</th><th>tons</th></tr>" + m.flds.map((x) => { const g = (n) => { const v = num(attr(x, n)); return v == null ? '<span class="mis">?</span>' : fmt(v); }, hit = ef.get(normKey(attr(x, "FieldNum")));
-        return "<tr" + (hit ? ' class="tyrow2"' : "") + "><td>" + (canEdit(r) && fr.table ? '<a class="lnk2" href="#/app/' + encodeURIComponent(r.id) + "/fields/" + encodeURIComponent("e:" + x[fr.oidField]) + '" title="Edit this field">' + e(attr(x, "FieldNum") ?? "?") + "</a>" : e(attr(x, "FieldNum") ?? "?")) + (hit ? ' <i class="ty hot" title="Limed and paid ' + e(hit.yr ?? "") + " in " + e(hit.id ?? "") + '">! 3-year</i>' : "") + "</td><td>" + g("TreatedAcresInField") + "</td><td>" + g("SoilpH") + "</td><td>" + g("LimeRecTonsPerAcre") + "</td><td>" + g("TotalTonsForField") + "</td></tr>"; }).join("") + "</table>" : '<p class="none">No fields are entered.</p>';
+        return '<tr data-fk="' + e(normKey(attr(x, "FieldNum"))) + '"' + (hit ? ' class="tyrow2"' : "") + "><td>" + (canEdit(r) && fr.table ? '<a class="lnk2" href="#/app/' + encodeURIComponent(r.id) + "/fields/" + encodeURIComponent("e:" + x[fr.oidField]) + '" title="Edit this field">' + e(attr(x, "FieldNum") ?? "?") + "</a>" : e(attr(x, "FieldNum") ?? "?")) + (hit ? ' <i class="ty hot" title="Limed and paid ' + e(hit.yr ?? "") + " in " + e(hit.id ?? "") + '">! 3-year</i>' : "") + "</td><td>" + g("TreatedAcresInField") + "</td><td>" + g("SoilpH") + "</td><td>" + g("LimeRecTonsPerAcre") + "</td><td>" + g("TotalTonsForField") + "</td></tr>"; }).join("") + "</table>" : '<p class="none">No fields are entered.</p>';
     const sc = num(r.a[F.awarded]) ?? num(r.a[F.calc]);
     const trAc = m.flds.reduce((a, x) => a + (num(attr(x, "TreatedAcresInField")) || 0), 0), apT0 = num(r.a[F.apprTons]), apAmt0 = num(r.a[F.apprAmt]), paid0 = num(r.a[F.paid]);
     const figs = [[sc != null ? fmt(sc) : "—", "score"], [m.tons != null ? fmt(m.tons) + " t" : "—", "requested"], [trAc ? fmt(trAc) + " ac" : "—", "treated"]].concat(apT0 != null ? [[fmt(apT0) + " t", "approved", apAmt0 != null ? "up to " + money(apAmt0).replace(/\.00$/, "") : ""]] : [], paid0 != null ? [[money(paid0).replace(/\.00$/, ""), "paid"]] : [], [[String(m.flds.length), "fields"]]);
-    return '<div class="top"><a class="bk" href="#/stages">‹ Stages</a><h1>' + e(r.id) + " · " + e(r.applicant || "(no name)") + '</h1><span class="sub">' + e(r.fy) + (F.farmNo && filled(r.a[F.farmNo]) ? " · Farm # " + e(r.a[F.farmNo]) : " · no Farm #") + '</span>' + (!r.viewOnly ? '<button type="button" class="dbtn" id="appDel">Delete application…</button>' : "") +
+    return '<div class="top"><a class="bk" href="#/stages">‹ Stages</a><h1>' + e(r.id) + " · " + e(r.applicant || "(no name)") + '</h1><span class="sub">' + e(r.fy) + (F.farmNo && filled(r.a[F.farmNo]) ? " · Farm # " + e(r.a[F.farmNo]) : " · no Farm #") + '</span>' + unlockBtn(r) + (!r.viewOnly ? '<button type="button" class="dbtn" id="appDel">Delete application…</button>' : "") +
       '<div class="figs">' + figs.map(([v, l, l2]) => "<span><b>" + e(v) + "</b>" + e(l) + (l2 ? "<small>" + e(l2) + "</small>" : "") + "</span>").join("") + "</div></div>" +
-      '<div class="edzone ed" id="delGate"></div><div class="edzone ed" id="appTool"></div>' + tyBanner(m) + '<div class="sheet"><nav class="srail" aria-label="Stages of this application">' + rail + gridLink(r, false) + filesLink(r, false) + "</nav>" +
+      '<div class="edzone ed" id="delGate"></div><div class="edzone ed" id="appTool"></div>' + unlockHtml(r) + tyBanner(m) + '<div class="sheet"><nav class="srail" aria-label="Stages of this application">' + rail + gridLink(r, false) + filesLink(r, false) + "</nav>" +
       '<section class="smid" style="--c:' + SCOL[k - 1] + '"><div class="sh">' + sn(k) + "<div><b>" + e(STAGES[k - 1]) + "</b><span>" + e(k === m.d ? "this is the application's current stage" : k < m.d ? "completed stage" : "not reached yet") + "</span></div>" +
       (k > 1 ? '<a class="nav2" href="#/app/' + encodeURIComponent(r.id) + "/" + (k - 1) + '">‹ ' + e(STAGES[k - 2]) + "</a>" : "") + (k < 6 ? '<a class="nav2 fw" href="#/app/' + encodeURIComponent(r.id) + "/" + (k + 1) + '">' + e(STAGES[k]) + " ›</a>" : "") + "</div>" +
       (docs ? '<div class="docbar">' + docs + "</div>" : "") + noteHtml(r) + flags + needs +
       '<div class="edzone" id="edZone"><div class="pane">' + (k <= 5 ? '<div class="edbar"><label class="showall"><input type="checkbox" id="showAll"' + (showAll ? " checked" : "") + "> Show all fields, including the empty ones</label>" + editBtn(r, k) + "</div>" : "") + body + "</div></div></section>" +
-      '<aside class="sctx"><div class="cx"><h2>Fields <a class="lnk2" href="#/app/' + encodeURIComponent(r.id) + '/fields">open the fields grid ›</a></h2>' + ftab + '</div><div class="cx"><h2>Map <button type="button" class="lnk" id="mapBig">' + (SH.mapBig ? "smaller" : "larger") + '</button></h2><div id="sheetMap" class="smap' + (SH.mapBig ? " big" : "") + '"><p class="none">Loading the map…</p></div><p class="wnote tyl"><i></i>Red outline: a field of this application that was limed and paid within the last three fiscal years. <u></u>Dashed: other fields of the farm limed in that time.</p>' + (canEdit(r) && fr.table ? '<p class="wnote">Click a field on the map to edit it, or one of the farm\'s other fields to add it.</p>' : "") + '</div>' +
+      '<aside class="sctx"><div class="cx"><h2>Fields <a class="lnk2" href="#/app/' + encodeURIComponent(r.id) + '/fields">open the fields grid ›</a></h2>' + ftab + '</div><div class="cx"><h2>Map <button type="button" class="lnk" id="mapBig">' + (SH.mapBig ? "smaller" : "larger") + '</button></h2><div id="sheetMap" class="smap' + (SH.mapBig ? " big" : "") + '"><p class="none">Loading the map…</p></div>' + FM.legend({ ty: true }) + '<p class="wnote">' + (canEdit(r) && fr.table ? "Click a field of this application on the map to edit it, or one of the farm\'s other fields to add it." : "Click a field on the map, or a line of the Fields table, to mark and label it.") + '</p></div>' +
       '<div class="cx"><h2>Paper for this stage <span id="fileCount"></span></h2><div id="sheetFiles"><p class="none">Reading the attached files…</p></div></div></aside></div>' + footHtml();
   }
   const gridLink = (r, on) => '<a class="rs fl' + (on ? " view" : "") + '" href="#/app/' + encodeURIComponent(r.id) + '/fields"><i class="gi">▦</i><b>Fields grid</b><span>acres, soil, lime, lab</span></a>';
@@ -3376,20 +3427,20 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
     const rail = STAGES.map((s, i) => '<a class="rs ' + cls(i + 1) + '" style="--c:' + SCOL[i] + '" href="#/app/' + encodeURIComponent(r.id) + "/" + (i + 1) + '">' + sn(i + 1) + "<b>" + e(s) + "</b><span>" + (i + 1 < m.d ? "complete" : i + 1 === m.d ? "current" : "not yet") + "</span></a>").join("");
     const v = (x, n, f) => { const t = show(fr.fields[n.toLowerCase()], attr(x, n)); return t == null ? (f ? '<span class="mis">needs input</span>' : "—") : e(t); };
     const body = all.map((x) => { const oid = x[fr.oidField], inc = included(x), hit = ef.get(normKey(attr(x, "FieldNum"))), hasDate = filled(attr(x, "LabReportDate")) || filled(attr(x, "DateSampled"));
-      return '<tr data-row="' + e(oid) + '"' + (hit ? ' class="tyrow"' : "") + '><td class="fn">' + e(attr(x, "FieldNum") ?? "?") + "</td><td>" + v(x, "FieldStatus") + "</td><td>" + v(x, "TotalAcresInField", inc) + "</td><td>" + v(x, "TreatedAcresInField", inc) + "</td><td>" + v(x, "SoilpH", inc) + "</td><td>" +
+      return '<tr data-row="' + e(oid) + '" data-fk="' + e(normKey(attr(x, "FieldNum"))) + '"' + (hit ? ' class="tyrow"' : "") + '><td class="fn">' + e(attr(x, "FieldNum") ?? "?") + "</td><td>" + v(x, "FieldStatus") + "</td><td>" + v(x, "TotalAcresInField", inc) + "</td><td>" + v(x, "TreatedAcresInField", inc) + "</td><td>" + v(x, "SoilpH", inc) + "</td><td>" +
         (filled(attr(x, "LimeRecLbPerAcre")) ? v(x, "LimeRecLbPerAcre") + " lb/ac" : filled(attr(x, "LimeRecTonsPerAcre")) ? v(x, "LimeRecTonsPerAcre") + " t/ac" : (inc ? '<span class="mis">needs input</span>' : "—")) + "</td><td>" +
         (hasDate ? (filled(attr(x, "LabReportDate")) ? v(x, "LabReportDate") : v(x, "DateSampled")) : (inc ? '<span class="mis">needs input</span>' : "—")) + "</td><td><b>" + v(x, "TotalTonsForField") + "</b></td><td>" + (hit ? '<span class="tyh hot" title="' + e(fmt(hit.used) + " acres of this field were limed and paid in " + hit.id) + '"><i aria-hidden="true">!</i> limed ' + e(hit.yr ?? "") + "<small>" + e(hit.id ?? "") + "</small></span>" : "clear") + "</td><td>" +
         '<button type="button" class="gbtn" data-fview="' + e(oid) + '" aria-expanded="false">All values</button> ' + (can ? '<button type="button" class="gbtn go" data-rowedit="' + e(oid) + '">Edit field ›</button> <button type="button" class="gbtn dl" data-rowdel="' + e(oid) + '">Delete…</button>' : "") + '</td></tr><tr class="tl"><td colspan="10"><div class="edzone ed" data-rowtool="' + e(oid) + '"></div></td></tr><tr class="fv" hidden><td colspan="10" data-fvhost="' + e(oid) + '"></td></tr>'; }).join("");
     const acres = m.flds.reduce((a, x) => a + (num(attr(x, "TreatedAcresInField")) || 0), 0), tons = m.flds.reduce((a, x) => a + (num(attr(x, "TotalTonsForField")) || 0), 0);
-    return '<div class="top"><a class="bk" href="#/app/' + encodeURIComponent(r.id) + '">‹ back to the stages</a><h1>Fields · ' + e(r.id) + " · " + e(r.applicant || "(no name)") + '</h1><span class="sub">' + e(r.fy) + (F.farmNo && filled(r.a[F.farmNo]) ? " · Farm # " + e(r.a[F.farmNo]) : "") + '</span></div>' +
-      '' + tyBanner(m) + '<div class="sheet"><nav class="srail" aria-label="Stages of this application">' + rail + gridLink(r, true) + filesLink(r, false) + "</nav>" +
+    return '<div class="top"><a class="bk" href="#/app/' + encodeURIComponent(r.id) + '">‹ back to the stages</a><h1>Fields · ' + e(r.id) + " · " + e(r.applicant || "(no name)") + '</h1><span class="sub">' + e(r.fy) + (F.farmNo && filled(r.a[F.farmNo]) ? " · Farm # " + e(r.a[F.farmNo]) : "") + '</span>' + unlockBtn(r) + '</div>' +
+      unlockHtml(r) + tyBanner(m) + '<div class="sheet"><nav class="srail" aria-label="Stages of this application">' + rail + gridLink(r, true) + filesLink(r, false) + "</nav>" +
       '<section class="smid" style="--c:#E8742E"><div class="sh"><i class="n" style="--c:#E8742E">▦</i><div><b>Fields grid</b><span>' + all.length + " field" + (all.length === 1 ? "" : "s") + " · the six values the ranking reads, per field</span></div></div>" + noteHtml(r) +
       '<div class="fsum"><span><b>' + m.flds.length + "</b> included</span><span><b>" + fmt(acres) + "</b> treated acres</span><span><b>" + fmt(tons) + "</b> tons</span><span>average pH <b>" + (m.ph != null ? rd1(m.ph) : "—") + "</b></span></div>" +
       (!all.length && can ? '<div class="needbox"><b>This application has no fields yet.</b> Click a field on the map, or use "+ Add a field" below, then enter its soil and lab values with "Edit field". The application cannot be ranked without fields.</div>' : "") +
       (all.length ? '<table class="fgrid" id="fgrid"><tr><th>Field</th><th>Status</th><th>Total ac</th><th>Treated ac</th><th>Soil pH</th><th>Lime rec.</th><th>Lab date</th><th>Tons</th><th>3-year</th><th></th></tr>' + body + "</table>" : '<p class="none2">No fields are entered for this application.</p>') +
       (can ? '<div class="gbar"><button type="button" class="gbtn go" data-rowadd="1">+ Add a field</button><span>Pick the field from the list of the farm\'s fields, or click it on the map. Its soil and lab values are asked for next and can be skipped.</span></div><div class="edzone ed" id="rowTool"></div>' : '<p class="count">' + e(canEdit(r) ? "" : lockWhy(r)) + "</p>") +
       '<div class="edzone joined" id="edZone"><div class="pane"></div></div></section>' +
-      '<aside class="sctx"><div class="cx"><h2>Map <button type="button" class="lnk" id="mapBig">' + (SH.mapBig ? "smaller" : "larger") + '</button></h2><div id="sheetMap" class="smap' + (SH.mapBig ? " big" : "") + '"><p class="none">Loading the map…</p></div><p class="wnote tyl"><i></i>Red outline: a field of this application that was limed and paid within the last three fiscal years. <u></u>Dashed: other fields of the farm limed in that time.</p>' + (can ? '<p class="wnote">Click a field of this application on the map to edit it. Click one of the farm\'s other fields to add it.</p>' : "") + '</div></aside></div>' + footHtml();
+      '<aside class="sctx"><div class="cx"><h2>Map <button type="button" class="lnk" id="mapBig">' + (SH.mapBig ? "smaller" : "larger") + '</button></h2><div id="sheetMap" class="smap' + (SH.mapBig ? " big" : "") + '"><p class="none">Loading the map…</p></div>' + FM.legend({ ty: true }) + '<p class="wnote">Click a line of the table to find that field on the map. ' + (can ? "Click a field of this application on the map to edit it, or one of the farm\'s other fields to add it." : "Click a field on the map to mark and label it.") + '</p></div></aside></div>' + footHtml();
   }
   function renderSheet() {
     const parts = location.hash.replace(/^#\/?/, "").split("/"), id = decodeURIComponent(parts[1] || ""), m = MODELS.find((x) => x.r.id === id);
@@ -3415,30 +3466,31 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
     const { MapCls, GraphicsLayer, G } = MAPS.mods, lay = new GraphicsLayer(), mine = new Set(m.flds.map((x) => normKey(attr(x, "FieldNum"))));
     let ty = new Map(); try { ty = earlierFunding(r).out; } catch { /* no three-year check */ }
     const ids = new GraphicsLayer({ minScale: 12000 }), pre = new GraphicsLayer();        // IDs of the farm's other fields, only when zoomed in; and the field being added or edited
-    if (farm && farm.g) lay.add(new G({ geometry: farm.g, symbol: { type: "simple-fill", color: [0, 0, 0, 0], outline: { color: [255, 255, 255, 0.9], width: 1.6 } } }));
+    if (farm && farm.g) lay.add(new G({ geometry: farm.g, symbol: FM.farm() }));
     for (const f of flds) { const on = mine.has(f.key);
-      lay.add(new G({ geometry: f.g, attributes: { fk: f.key, mine: on ? 1 : 0 }, symbol: { type: "simple-fill", color: on ? [255, 180, 90, 0.45] : [255, 255, 255, 0.01], outline: ty.has(f.key) && on ? { color: [255, 60, 40, 1], width: 3.5 } : ty.has(f.key) ? { color: [255, 170, 150, 0.9], width: 1.3, style: "short-dash" } : { color: on ? [255, 180, 90, 1] : [220, 220, 220, 0.7], width: on ? 2 : 1 } } }));
-      if (on && f.g && f.g.extent) lay.add(new G({ geometry: f.g.extent.center, symbol: { type: "text", text: f.suf, color: "#fff", haloColor: [6, 9, 12, 0.9], haloSize: 2, font: { size: 10, weight: "bold" } } }));
-      else if (!on && f.suf && f.g && f.g.extent) ids.add(new G({ geometry: f.g.extent.center, symbol: { type: "text", text: f.suf, color: [225, 225, 225, 0.9], haloColor: [6, 9, 12, 0.75], haloSize: 1.2, font: { size: 8 } } })); }
+      lay.add(new G({ geometry: f.g, attributes: { fk: f.key, mine: on ? 1 : 0 }, symbol: FM.field(on, ty.has(f.key)) }));
+      if (on && f.g && f.g.extent) lay.add(new G({ geometry: f.g.extent.center, symbol: FM.label(f.suf, true) }));
+      else if (!on && f.suf && f.g && f.g.extent) ids.add(new G({ geometry: f.g.extent.center, symbol: FM.label(f.suf, false) })); }
     host.innerHTML = ""; const el = document.createElement("arcgis-map"); el.map = new MapCls({ basemap: BASES.aerial, layers: [lay, ids, pre] }); host.appendChild(el);
     // zoom to this application's own fields when they are on the map (the whole farm otherwise), so the fields fill the frame
     const own = flds.filter((f) => mine.has(f.key)).map((f) => f.g).filter(Boolean);
     const target = own.length ? own : (farm && farm.g ? farm.g : flds.map((f) => f.g).filter(Boolean));
     const zoom = () => { try { const p = el.goTo && el.goTo(target); if (p && p.catch) p.catch(() => {}); } catch (e) { console.warn("sheet map zoom", e); } };
     el.addEventListener("arcgisViewReadyChange", zoom); setTimeout(zoom, 1500);
-    SM = { el, pre, G, flds, own, target, host };
+    SM = { el, pre, G, flds, own, target, host, mine, ty, sel: null };
     // Every map that shows the farm's fields takes clicks: one of the application's own fields opens that field for editing; one of the farm's
     // other fields starts "Add a field" with it chosen. Both happen on the fields grid, and nothing is written until it is reviewed and confirmed.
     el.addEventListener("arcgisViewClick", async (evt) => { try {
       if (ed || (tool && tool.busy)) return;
       const hit = await el.hitTest(evt.detail), g = hit && hit.results && hit.results.map((x) => x.graphic).find((x) => x && x.attributes && x.attributes.fk != null);
       if (!g) return;
-      const row = g.attributes.mine ? fieldsOf(r).find((x) => normKey(attr(x, "FieldNum")) === g.attributes.fk) : null;
-      if (g.attributes.mine && !row) return;
-      if (!canEdit(r) || !fr.table) { if (curTab !== "rows") location.hash = "#/app/" + encodeURIComponent(r.id) + "/fields"; else mapShow(g.attributes.fk, false); return; }
-      const want = row ? "e:" + row[fr.oidField] : "a:" + g.attributes.fk;
+      const fk = g.attributes.fk, row = mine.has(fk) ? fieldsOf(r).find((x) => normKey(attr(x, "FieldNum")) === fk) : null;
+      if (mine.has(fk) && !row) return;
+      // every click marks and labels the field, here and in the table; where the application can be changed it also opens the field (or "Add a field")
+      if (!canEdit(r) || !fr.table) { fieldMark(SM.sel === fk ? null : fk, false); return; }
+      const want = row ? "e:" + row[fr.oidField] : "a:" + fk;
       if (curTab !== "rows") { location.hash = "#/app/" + encodeURIComponent(r.id) + "/fields/" + encodeURIComponent(want); return; }
-      fieldGo(want);
+      fieldMark(fk, false); fieldGo(want);
     } catch (e) { console.warn("fields map click", e); } });
   }
   // On the fields grid: "e:<row id>" opens that field's editor; "a:<field key>" opens "Add a field" with that field chosen from the classic panel's own list.
@@ -3454,19 +3506,31 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
   }
   // Show one field of the farm on the page's map before anything is saved: the field picked in "Add a field", or the field being edited.
   let SM = null;
-  function mapShow(key, zoomTo) {
+  function mapShow(key, zoomTo) {          // zoomTo: true = the map moves to show it with the application's fields; "field" = the map zooms to the field itself
     if (!SM || !$("sheetMap") || $("sheetMap") !== SM.host) return;
-    try { SM.pre.removeAll(); const f = key ? SM.flds.find((x) => x.key === key) : null;
-      if (f && f.g) { SM.pre.add(new SM.G({ geometry: f.g, symbol: { type: "simple-fill", color: [255, 235, 59, 0.45], outline: { color: [255, 90, 60, 1], width: 2.5 } } }));
-        if (f.g.extent) SM.pre.add(new SM.G({ geometry: f.g.extent.center, symbol: { type: "text", text: f.suf, color: "#fff", haloColor: [120, 20, 0, 0.95], haloSize: 2, font: { size: 11, weight: "bold" } } }));
-        if (zoomTo && SM.el.goTo) { const p = SM.el.goTo([...SM.own, f.g]); if (p && p.catch) p.catch(() => {}); } }
+    try { SM.pre.removeAll(); const f = key ? SM.flds.find((x) => x.key === key) : null; SM.sel = f ? key : null;
+      if (f && f.g) { const on = SM.mine.has(key);
+        for (const sym of FM.sel(on, on && SM.ty.has(key))) SM.pre.add(new SM.G({ geometry: f.g, symbol: sym, attributes: { fk: key, mine: on ? 1 : 0, sel: 1 } }));
+        if (f.g.extent) SM.pre.add(new SM.G({ geometry: f.g.extent.center, symbol: FM.selLabel(f.suf, on, "not in this application") }));
+        if (zoomTo && SM.el.goTo) { const p = SM.el.goTo(zoomTo === "field" ? FM.around(f.g) : [...SM.own, f.g]); if (p && p.catch) p.catch(() => {}); } }
       else if (zoomTo && SM.el.goTo) { const p = SM.el.goTo(SM.target); if (p && p.catch) p.catch(() => {}); }
     } catch (e) { console.warn("map preview", e); }
   }
+  // Mark one field everywhere on the page: on the map (highlight and label) and on its line in the fields table. key null clears.
+  function fieldMark(key, zoomTo) {
+    mapShow(key, zoomTo);
+    document.querySelectorAll("tr[data-fk].fsel").forEach((tr) => tr.classList.remove("fsel"));
+    if (!key) return;
+    const tr = [...document.querySelectorAll("tr[data-fk]")].find((x) => x.dataset.fk === key);
+    if (tr) { tr.classList.add("fsel"); if (!zoomTo && tr.scrollIntoView) tr.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+  }
+  // a click on a line of a fields table (not on one of its buttons or links) finds that field on the map; a second click clears it
+  document.addEventListener("click", (e) => { const tr = e.target.closest && e.target.closest("tr[data-fk]"); if (!tr || e.target.closest("button, a, input, select, textarea, .edzone")) return;
+    if (!SM || ed) return; fieldMark(tr.classList.contains("fsel") ? null : tr.dataset.fk, tr.classList.contains("fsel") ? true : "field"); });
   // "Add a field": the field picked from the list (or typed) is outlined on the map and the map moves to include it, before the add is confirmed.
   document.addEventListener("change", (e) => { if (e.target.id !== "taPick") return; const c = tool && tool.kind === "add" && tool.choices ? tool.choices[Number(e.target.value)] : null; mapShow(e.target.value !== "" && c ? c.key : null, true); });
   document.addEventListener("input", (e) => { if (e.target.id !== "taNum") return; mapShow(normKey(e.target.value) || null, true); });
-  document.addEventListener("click", (e) => { const t = e.target.closest('[data-tool="cancel"]'); if (t) mapShow(null, true); });
+  document.addEventListener("click", (e) => { const t = e.target.closest('[data-tool="cancel"]'); if (t) fieldMark(null, true); });
   async function sheetFiles(m, k) {      // the attached files that belong to this stage (read and open only, for now)
     const r = m.r, host = $("sheetFiles"), oid = r.a[appLayer.objectIdField];
     if (SH.forId !== r.id) { SH.files = null; SH.forId = r.id;
@@ -3525,8 +3589,8 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
   // at least one field (Yasser, 19 Nov): the later stages cannot be worked on before that. Intake and the fields stay editable.
   const editBtn = (r, k) => { const tab = STAGE_FORM[k - 1]; if (!tab || !EDIT_TABS.includes(tab)) return "";
     const mm = MODELS.find((x) => x.r === r) || MODELS.find((x) => x.r.id === r.id);
-    if (k >= 2 && canEdit(r) && mm && mm.intake.length) return '<span class="locknote wait">Intake is not complete, so this stage cannot be worked on yet. Still needed: ' + esc(mm.intake.join(" · ")) + '. <a href="#/app/' + encodeURIComponent(r.id) + '/fields">Open the fields grid ›</a></span>';
-    return canEdit(r) ? '<button type="button" class="pbtn" id="edOpen">Edit this stage</button>' : '<span class="locknote">' + esc(lockWhy(r)) + "</span>"; };
+    if (k >= 2 && canEdit(r) && !r.closed && mm && mm.intake.length) return '<span class="locknote wait">Intake is not complete, so this stage cannot be worked on yet. Still needed: ' + esc(mm.intake.join(" · ")) + '. <a href="#/app/' + encodeURIComponent(r.id) + '/fields">Open the fields grid ›</a></span>';
+    return canEdit(r) ? '<button type="button" class="pbtn" id="edOpen">Edit this stage</button>' : '<span class="locknote">' + esc(lockWhy(r)) + (lockedClosed(r) ? " To correct a value, use Unlock to correct… at the top of the page." : "") + "</span>"; };
   const noteHtml = (r) => { if (!saveNote || saveNote.id !== r.id) return ""; const n = saveNote; saveNote = null;
     return '<div class="savenote ' + (n.cls === "okmsg" ? "ok" : "bad") + '" role="status">' + esc(n.text).replace(/\n/g, "<br>") + "</div>"; };
   // The classic editor calls renderWork(id) when it has saved and re-read the applications: here that means redrawing the page at the stage that was edited.
@@ -3569,7 +3633,7 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
       for (const tr of document.querySelectorAll("#fgrid tr[data-row]")) tr.className = tr.dataset.row === re.dataset.rowedit ? "sel" : "dim";
       const sel = document.querySelector("#fgrid tr.sel"), zone = $("edZone"); if (sel && zone) { const host = sel.nextElementSibling.firstElementChild; host.appendChild(zone); }
       for (const b of document.querySelectorAll("#fgrid .gbtn, [data-rowadd]")) b.disabled = true;
-      { const x = fieldsOf(r).find((q) => String(q[fr.oidField]) === String(re.dataset.rowedit)); if (x) mapShow(normKey(attr(x, "FieldNum")), false); }
+      { const x = fieldsOf(r).find((q) => String(q[fr.oidField]) === String(re.dataset.rowedit)); if (x) fieldMark(normKey(attr(x, "FieldNum")), false); }
       $("edZone").classList.add("ed"); OWN.open(r, "rows", re.dataset.rowedit); return; }
     if (id === "edOpen" && r && !ed) { $("edZone").classList.add("ed"); OWN.open(r, curTab); }
     else if (id === "edCancel") { if (leaveEdit()) renderSheet(); }       // (redrawing the page also clears the field highlighted on the map)
@@ -3730,13 +3794,33 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
   // The copied code redraws the entry page on its own (when the rules file arrives, on Back, on Clear): the steps follow.
   { let t = null; new MutationObserver(() => { clearTimeout(t); t = setTimeout(stepsDraw, 30); }).observe($("naPane"), { childList: true, subtree: true }); }
 
+  // ---- New application's farm map in the same look as every other map (FM, sheet.js). The copied code draws the map and handles the clicks;
+  // straight after each draw its graphics are given the shared symbols: added fields amber, the others a thin grey outline, the field being
+  // entered marked as selected (white casing when it is already on the list, dashed blue when it is not added yet). ----
+  const classicNaMap = naMap;
+  naMap = function () { classicNaMap(); try { naRestyle(); } catch (e) { console.warn("new application map look", e); } };      // eslint-disable-line no-func-assign
+  function naRestyle() {
+    if (!NA || !NA.farm || !NA.mapLayer || !MAPS.mods) return;
+    const light = baseKind === "topo", G = MAPS.mods.G, have = new Set(NA.rows.map((r) => normKey(r.num))), col = NA.mapLayer.graphics, gs = col && col.toArray ? col.toArray() : [...(col || [])], extra = [];
+    let cur = null;
+    for (const g of gs) { const sym = g.symbol || {};
+      if (sym.type === "text") { if (cur) g.symbol = cur.hi ? FM.selLabel(cur.f.suf, cur.on, "not added yet", light) : FM.label(cur.f.suf, cur.on, light); continue; }
+      if (g.attributes && g.attributes.fi != null) { const f = NA.farm.fields[g.attributes.fi]; cur = { f, on: have.has(f.key), hi: NA.hi === f.key };
+        if (cur.hi) { const ss = FM.sel(cur.on, false, light); g.symbol = ss[0]; for (const x of ss.slice(1)) extra.push(new G({ geometry: g.geometry, symbol: x })); } else g.symbol = FM.field(cur.on, false, light); }
+      else { cur = null; g.symbol = FM.farm(light); } }
+    if (extra.length) NA.mapLayer.addMany(extra);
+    const host = $("naMap"); if (host && !document.querySelector(".namleg")) { host.insertAdjacentHTML("afterend", FM.legend({ inTxt: "added to this application", outTxt: "not added yet" }).replace('class="fmleg"', 'class="fmleg namleg"')); }
+  }
+  // switching Topo / Aerial on this map redraws it, so the outlines and labels suit the new background
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#naMap [data-base]") && NA && NA.farm) setTimeout(() => { try { naMap(); } catch (err) { console.warn(err); } }, 0); });
+
   // =====================================================================================================================
   // Piece 6: Explore (Farms · Fields · Ranking and funding) and Reports. Read-only views over the same applications, field
   // rows and farm polygons the rest of the page reads; nothing here writes. On these pages a click on a record only selects
   // it (figures and graphs follow); an application is opened only by its small "open in Stages ›" link (Yasser, 19 Nov).
   // =====================================================================================================================
   const XTABS = [["farms", "Farms"], ["fields", "Fields"], ["rank", "Ranking and funding"]];
-  const XS = { farm: null, farmSort: ["size", -1], fsel: null, frow: null, fsort: ["app", 1], rsel: null, rsort: ["score", -1], charts: {} };
+  const XS = { ff: null, farm: null, farmSort: ["size", -1], fsel: null, frow: null, fsort: ["app", 1], rsel: null, rsort: ["score", -1], charts: {} };
   const XC = { req: "#C98500", ap: "#3987E5", rr: "#D95926", paid: "#199E70", score: "#9085E9" };        // series colours, checked for the dark panel
   const TINT = ["#FFB02E", "#5CC88A", "#35B6CF", "#9C8CF2", "#F0875A"];
   const xTop = (cur, figs) => topHtml("Explore", "look across the applications", figs).replace("</h1>", '</h1><span class="pills" role="tablist">' + XTABS.map(([k, t]) => '<a role="tab" href="#/explore/' + k + '" class="' + (k === cur ? "on" : "") + '" aria-selected="' + (k === cur) + '">' + esc(t) + "</a>").join("") + "</span>");
@@ -3783,8 +3867,8 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
     const nfAll = tot("nf"), sizeAll = tot("size"), yrs = [...new Set(use.flatMap((f) => f.yrs))].sort(), nHist = use.reduce((a, f) => a + f.hist.length, 0);
     const mxS = Math.max(1, ...farms.map((f) => Math.max(f.size || 0, f.treated || 0))), mxF = Math.max(1, ...farms.map((f) => f.big || 0));
     const bar = (v, col, txt, tip) => '<div class="pr" title="' + esc(tip) + '"><i style="width:' + (v ? Math.max(1.5, v / mxS * 72) : 0).toFixed(1) + "%;background:" + col + '"></i><span>' + txt + "</span></div>";
-    const dots = (f) => f.acs.length ? '<div class="fdots" title="' + esc(plural(f.pf.length, "field") + " · " + r1(Math.min(...f.acs)) + " to " + r1(f.big) + " ac · average " + r1(f.avg) + " ac") + '">' +
-      f.pf.map((p) => { const a = num(p.acres); return a > 0 ? '<i class="' + (f.keys.has(p.key) ? "in" : "") + '" style="left:' + (a / mxF * 100).toFixed(1) + '%"></i>' : ""; }).join("") + '<u style="left:' + (f.avg / mxF * 100).toFixed(1) + '%"></u></div><small>' + plural(f.pf.length, "field") + " · average " + r1(f.avg) + " ac</small>" : '<span class="dimp">not on the map</span>';
+    XS.mxF = mxF; XS.farms = farms;
+    const dots = (f) => f.acs.length ? fbars(f, mxF, false) + "<small>" + plural(f.pf.length, "field") + " · average " + r1(f.avg) + " ac · largest " + r1(f.big) + " ac</small>" : '<span class="dimp">not on the map</span>';
     host.innerHTML = xTop("farms", [[String(farms.length), plural(farms.length, "farm").replace(/^\d+ /, "")], [String(shown().length), "applications"]]) +
       (warn ? '<p class="wnote" style="color:var(--warn)">' + esc(warn) + "</p>" : "") + (sel ? selBar("Farm # " + sel.no + " · " + sel.name) : "") +
       tiles([[sel ? "Farm" : "Farms", sel ? esc("# " + sel.no) : String(farms.length), sel ? sel.name : "with an application" + (none.length ? " · " + plural(none.length, "application") + " without a Farm #" : "")],
@@ -3797,33 +3881,88 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
         farms.map((f) => '<tr data-xfarm="' + esc(f.k) + '" tabindex="0" class="' + (f.k === XS.farm ? "sel" : "") + '" aria-selected="' + (f.k === XS.farm) + '"><td><b>' + esc(f.name) + "</b><small>Farm # " + esc(f.no) + (f.people.length ? " · " + esc(short(f.people.map((p) => p[1]).filter((v, i, a) => a.indexOf(v) === i).join(", "), 44)) : "") + "</small></td><td>" +
           bar(f.size, XC.ap, f.size ? r1(f.size) + " ac" : "not on the map", "Farm size: the sum of its fields on the map") + bar(f.treated, XC.req, r1(f.treated) + " ac" + (f.size ? " · " + Math.round(f.treated / f.size * 100) + "%" : ""), "Treated acres in the applications shown") + '</td><td class="fdc">' + dots(f) + "</td><td>" +
           "<b>" + f.hist.length + '</b> <span class="dimp" title="' + esc(f.hist.map((m) => m.r.id + " · " + STAGES[m.d - 1]).join("\n")) + '">' + esc(f.yrs.join(", ")) + "</span></td><td>" + (f.ph != null ? "<b>" + rd1(f.ph) + '</b> <span class="dimp">average</span>' : '<span class="dimp">—</span>') + "</td></tr>").join("") + "</table>" +
-        '<p class="wnote">Field sizes: one dot per field of the farm, placed by its acres (0 to ' + r1(mxF) + ' ac); bright dots are in an application, the line is the farm\'s average. Applications: how many this farm has made, and in which fiscal years.</p>' : '<p class="none">No application shown has a Farm #.</p>') + "</div>" + footHtml();
-    if (sel) farmPop(sel); else closePop();
+        '<p class="wnote">Field sizes: one bar per field of the farm, largest first; the height is its acres (the tallest bar on the page is ' + r1(mxF) + ' ac). <i class="lg" style="background:#FFB45A"></i>in an application <i class="lg" style="background:#7C8896"></i>not in one · the dotted line is the farm\'s average. Point at a bar for the field; click it for its details. Applications: how many this farm has made, and in which fiscal years.</p>' : '<p class="none">No application shown has a Farm #.</p>') + "</div>" + footHtml();
+    if (XS.ff && !(sel && XS.ff.farm === sel.k)) XS.ff = null;
+    fCardClose(); if (sel) farmPop(sel); else closePop();
+  }
+  // ---- Field sizes: one bar per field, largest first. Pointing names the field; a click gives its details (and, in a farm's panel, finds it on the map) ----
+  const fbarList = (f) => f.pf.map((p) => ({ p, a: num(p.acres) })).filter((x) => x.a > 0).sort((a, b) => b.a - a.a);
+  function fbars(f, mx, big) {
+    const list = fbarList(f); if (!list.length) return "";
+    return '<div class="fbars' + (big ? " big" : "") + '" data-fbars="' + esc(f.k) + '" role="img" aria-label="' + esc("Field sizes of farm " + f.no + ": " + plural(list.length, "field") + ", " + r1(list[list.length - 1].a) + " to " + r1(list[0].a) + " acres, average " + r1(f.avg)) + '">' +
+      list.map((x) => '<i class="' + (f.keys.has(x.p.key) ? "in" : "") + (XS.ff && XS.ff.farm === f.k && XS.ff.key === x.p.key ? " sel" : "") + '" data-ff="' + esc(x.p.key) + '" style="height:' + Math.max(7, x.a / mx * 100).toFixed(0) + '%"></i>').join("") +
+      '<u style="bottom:' + Math.min(100, f.avg / mx * 100).toFixed(1) + '%"></u>' + (big ? '<em class="t">' + r1(mx) + ' ac</em><em class="a" style="bottom:' + Math.min(88, f.avg / mx * 100).toFixed(1) + '%">average ' + r1(f.avg) + " ac</em>" : "") + "</div>";
+  }
+  const fbarAt = (box, x) => { const bars = [...box.querySelectorAll("i[data-ff]")]; let best = null, bd = 1e9; for (const b of bars) { const r = b.getBoundingClientRect(), d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; if (d < bd) { bd = d; best = b; } } return best; };
+  // what is known about one field of a farm: its size on the map and every application that includes it
+  function fieldFacts(f, key) {
+    const p = f.pf.find((q) => q.key === key); if (!p) return null;
+    const uses = []; for (const m of f.hist) for (const x of fieldsOf(m.r)) if (normKey(attr(x, "FieldNum")) === key) uses.push({ m, x });
+    return { p, uses, on: f.keys.has(key) };
+  }
+  function fieldFactsHtml(f, key) {
+    const ff = fieldFacts(f, key); if (!ff) return "";
+    const a = num(ff.p.acres), g = (x, n) => num(attr(x, n));
+    return '<div class="ffh"><i class="sw ' + (ff.on ? "in" : "ot") + '"></i><b>Field ' + esc(ff.p.suf || key) + "</b><span>" + (a > 0 ? r1(a) + " ac on the map" : "size not on the map") + (a > 0 && f.size ? " · " + Math.round(a / f.size * 100) + "% of the farm" : "") + "</span></div>" +
+      (ff.uses.length ? '<ul class="ffu">' + ff.uses.map(({ m, x }) => "<li>" + sn(m.d) + "<span><b>" + esc(m.r.id) + "</b> " + esc(m.r.fy) + " · " + esc(STAGES[m.d - 1]) + (included(x) ? "" : " · not included") + "<small>" +
+          [g(x, "TreatedAcresInField") != null ? fmt(g(x, "TreatedAcresInField")) + " ac treated" : "", g(x, "SoilpH") != null ? "pH " + fmt(g(x, "SoilpH")) : "", g(x, "TotalTonsForField") != null ? fmt(g(x, "TotalTonsForField")) + " t of lime" : ""].filter(Boolean).join(" · ") + "</small></span>" + openLnk(m.r) + "</li>").join("") + "</ul>"
+        : '<p class="dimp" style="margin:6px 0 0">This field is not in any application.</p>');
+  }
+  // In the table: a small card beside the bar that was clicked. It never opens the farm.
+  function fCardClose() { const c = $("fCard"); if (c) c.remove(); document.querySelectorAll("#xFarmTab .fbars i.sel").forEach((b) => { if (!(XS.ff && XS.farm === XS.ff.farm && b.dataset.ff === XS.ff.key && b.parentElement.dataset.fbars === XS.ff.farm)) b.classList.remove("sel"); }); }
+  function fCard(f, key, bar) {
+    fCardClose(); const html = fieldFactsHtml(f, key); if (!html) return;
+    const c = document.createElement("div"); c.id = "fCard"; c.className = "fcard xkeep"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Field " + key);
+    c.innerHTML = '<button type="button" class="fx" id="fCardX" aria-label="Close">×</button><small class="dimp">' + esc(f.name) + " · Farm # " + esc(f.no) + "</small>" + html + (XS.farm === f.k ? "" : '<button type="button" class="lnk" data-fcardfarm="' + esc(f.k) + '" data-fcardkey="' + esc(key) + '">show it on the farm\'s map</button>');
+    document.body.appendChild(c); bar.classList.add("sel");
+    const r = bar.getBoundingClientRect(), w = c.offsetWidth, h = c.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.top - h - 10; if (y < 70) y = Math.min(innerHeight - h - 8, r.bottom + 10);
+    c.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; c.style.top = Math.max(8, y) + "px";
+  }
+  // In a farm's panel: the field picked on its chart or on its map is marked in both, with its details under the chart.
+  let FP = null;
+  function farmField(key, zoom) {
+    const f = FP && FP.f; if (!f) return; XS.ff = key ? { farm: f.k, key } : null;
+    document.querySelectorAll('.fbars[data-fbars="' + CSS.escape(f.k) + '"] i').forEach((b) => b.classList.toggle("sel", !!key && b.dataset.ff === key));
+    const box = $("fSel"); if (box) box.innerHTML = key ? fieldFactsHtml(f, key) : '<p class="dimp" style="margin:0">Click a bar, or a field on the map, for that field.</p>';
+    try { if (!FP.pre) return; FP.pre.removeAll(); const q = key ? f.pf.find((x) => x.key === key) : null;
+      if (q && q.g) { const on = f.keys.has(key);
+        for (const sym of FM.sel(on, false)) FP.pre.add(new FP.G({ geometry: q.g, symbol: sym, attributes: { fk: key } }));
+        if (q.g.extent) FP.pre.add(new FP.G({ geometry: q.g.extent.center, symbol: FM.selLabel(q.suf, on, "not in an application") }));
+        if (zoom && FP.el.goTo) { const z = FP.el.goTo(FM.around(q.g)); if (z && z.catch) z.catch(() => {}); } }
+      else if (zoom && FP.el.goTo && FP.target) { const z = FP.el.goTo(FP.target); if (z && z.catch) z.catch(() => {}); }
+    } catch (e) { console.warn("farm map mark", e); }
   }
   // the farm that was picked: a floating panel with its map and its record; any click elsewhere closes it
-  function closePop() { const p = $("fPop"); if (p) p.remove(); document.body.classList.remove("haspop"); }
+  function closePop() { FP = null; const p = $("fPop"); if (p) p.remove(); document.body.classList.remove("haspop"); }
   function farmPop(f) {
-    closePop(); const p = document.createElement("div"); p.id = "fPop"; p.className = "fpop xkeep"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Farm " + f.no);
+    closePop(); FP = { f }; const p = document.createElement("div"); p.id = "fPop"; p.className = "fpop xkeep"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Farm " + f.no);
     const fact = (k, v) => (v ? "<div><dt>" + esc(k) + "</dt><dd>" + v + "</dd></div>" : "");
     p.innerHTML = '<button type="button" class="fx" data-xclear aria-label="Close">×</button><h3>' + esc(f.name) + "<small>Farm # " + esc(f.no) + '</small></h3><div class="fmap" id="fMap"><p class="none">Loading the map…</p></div>' +
-      '<p class="dimp" style="margin:4px 0 8px"><i class="lg" style="background:#FFB45A;margin-left:0"></i>fields in an application <i class="lg" style="background:transparent;border:1px solid #ddd"></i>other fields of the farm (their IDs appear when you zoom in)</p><dl class="ffacts">' +
+      FM.legend({ inTxt: "in an application", outTxt: "not in an application" }) +
+      (f.acs.length ? '<h4>Field sizes <small class="dimp">' + plural(f.acs.length, "field") + ", largest first · point at a bar, click it to find the field</small></h4>" + fbars(f, f.big, true) + '<div class="fsel" id="fSel"></div>' : "") + '<dl class="ffacts">' +
       f.people.map(([t, n]) => fact(t, esc(n))).join("") +
       fact("Farm size", f.size ? r1(f.size) + " ac in " + plural(f.pf.length, "field") : "") + fact("Field size", f.avg ? "average " + r1(f.avg) + " ac · " + r1(Math.min(...f.acs)) + " to " + r1(f.big) + " ac" : "") +
       fact("Applied for", plural(f.keys.size, "field") + (f.nf ? " of " + f.nf : "") + " · " + r1(f.treated) + " treated ac") + fact("Soil pH", f.ph != null ? "average " + rd1(f.ph) + " over the fields applied for" : "") +
       fact("Lime", r1(f.req) + " t requested" + (f.ap ? " · " + r1(f.ap) + " t approved" : "") + (f.paid ? " · " + usd0(f.paid) + " paid" : "")) + "</dl>" +
       "<h4>" + plural(f.hist.length, "application") + (f.yrs.length ? " · " + f.yrs.join(", ") : "") + '</h4><ul class="fapps">' + f.hist.map((m) => "<li>" + sn(m.d) + "<span><b>" + esc(m.r.id) + "</b> " + esc(STAGES[m.d - 1]) + (m.r.ended ? " · " + esc(String(m.r.statusText).replace(/\.$/, "")) : "") + "<small>" + esc(m.r.applicant || "") + " · " + plural(m.flds.length, "field") + (m.tons != null ? " · " + fmt(m.tons) + " t" : "") + "</small></span>" + openLnk(m.r) + "</li>").join("") + "</ul>";
-    document.body.appendChild(p); document.body.classList.add("haspop");
+    document.body.appendChild(p); document.body.classList.add("haspop"); farmField(XS.ff && XS.ff.farm === f.k ? XS.ff.key : null, false);
     const host = $("fMap");
     try { if (!MAPS.mods || (!f.poly && !f.pf.length)) { host.innerHTML = '<p class="none">No farm or field polygon was found for Farm # ' + esc(f.no) + ".</p>"; return; }
       const { MapCls, GraphicsLayer, G } = MAPS.mods, lay = new GraphicsLayer(), ids = new GraphicsLayer({ minScale: 12000 });        // IDs of the fields not in an application, only when zoomed in
-      if (f.poly && f.poly.g) lay.add(new G({ geometry: f.poly.g, symbol: { type: "simple-fill", color: [0, 0, 0, 0], outline: { color: [255, 255, 255, 0.9], width: 1.6 } } }));
+      const pre = new GraphicsLayer();
+      if (f.poly && f.poly.g) lay.add(new G({ geometry: f.poly.g, symbol: FM.farm() }));
       for (const q of f.pf) { const on = f.keys.has(q.key); if (!q.g) continue;
-        lay.add(new G({ geometry: q.g, symbol: { type: "simple-fill", color: on ? [255, 180, 90, 0.45] : [255, 255, 255, 0.02], outline: { color: on ? [255, 180, 90, 1] : [220, 220, 220, 0.7], width: on ? 2 : 1 } } }));
-        if (on && q.g.extent) lay.add(new G({ geometry: q.g.extent.center, symbol: { type: "text", text: q.suf, color: "#fff", haloColor: [6, 9, 12, 0.9], haloSize: 2, font: { size: 10, weight: "bold" } } }));
-        else if (!on && q.suf && q.g.extent) ids.add(new G({ geometry: q.g.extent.center, symbol: { type: "text", text: q.suf, color: [225, 225, 225, 0.9], haloColor: [6, 9, 12, 0.75], haloSize: 1.2, font: { size: 8 } } })); }
-      host.innerHTML = ""; const el = document.createElement("arcgis-map"); el.map = new MapCls({ basemap: BASES.aerial, layers: [lay, ids] }); host.appendChild(el);
-      const target = f.poly && f.poly.g ? f.poly.g : f.pf.map((q) => q.g).filter(Boolean), zoom = () => { try { const z = el.goTo && el.goTo(target); if (z && z.catch) z.catch(() => {}); } catch (e) { console.warn("farm map zoom", e); } };
+        lay.add(new G({ geometry: q.g, attributes: { fk: q.key }, symbol: FM.field(on, false) }));
+        if (on && q.g.extent) lay.add(new G({ geometry: q.g.extent.center, symbol: FM.label(q.suf, true) }));
+        else if (!on && q.suf && q.g.extent) ids.add(new G({ geometry: q.g.extent.center, symbol: FM.label(q.suf, false) })); }
+      host.innerHTML = ""; const el = document.createElement("arcgis-map"); el.map = new MapCls({ basemap: BASES.aerial, layers: [lay, ids, pre] }); host.appendChild(el);
+      const target = f.poly && f.poly.g ? f.poly.g : f.pf.map((q) => q.g).filter(Boolean), zoom = () => { try { if (XS.ff && XS.ff.farm === f.k) return; const z = el.goTo && el.goTo(target); if (z && z.catch) z.catch(() => {}); } catch (e) { console.warn("farm map zoom", e); } };
       el.addEventListener("arcgisViewReadyChange", zoom); setTimeout(zoom, 1500);
+      FP = { f, el, pre, G, target };
+      // a click on a field marks and labels it, here and on the chart; it opens nothing (a second click on the same field clears it)
+      el.addEventListener("arcgisViewClick", async (evt) => { try { const hit = await el.hitTest(evt.detail), g = hit && hit.results && hit.results.map((x) => x.graphic).find((x) => x && x.attributes && x.attributes.fk != null);
+        if (!g) { farmField(null, false); return; } farmField(XS.ff && XS.ff.key === g.attributes.fk ? null : g.attributes.fk, false); } catch (e) { console.warn("farm map click", e); } });
+      farmField(XS.ff && XS.ff.farm === f.k ? XS.ff.key : null, true);
     } catch (e) { host.innerHTML = '<p class="none">The map could not be drawn: ' + esc(mask(e.message || e)) + "</p>"; }
   }
 
@@ -3944,6 +4083,19 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
     tip.hidden = false; const box = tip.parentElement.getBoundingClientRect(); let lx = e.clientX - box.left + 16; if (lx + tip.offsetWidth > box.width - 8) lx = e.clientX - box.left - tip.offsetWidth - 16;
     tip.style.left = Math.max(8, lx) + "px"; tip.style.top = Math.max(8, Math.min(e.clientY - box.top - 20, box.height - tip.offsetHeight - 8)) + "px"; });
 
+  // pointing at the Field sizes chart: the nearest bar stands out and a small label names the field
+  document.addEventListener("pointermove", (e) => { const fb = e.target.closest && e.target.closest(".fbars"); let tip = $("fTip");
+    document.querySelectorAll(".fbars i.hov").forEach((b) => b.classList.remove("hov"));
+    if (!fb) { if (tip) tip.hidden = true; return; }
+    const bar = fbarAt(fb, e.clientX), f = (XS.farms || []).find((x) => x.k === fb.dataset.fbars); if (!bar || !f) return; bar.classList.add("hov");
+    if ($("fCard") && bar.classList.contains("sel")) { if (tip) tip.hidden = true; return; }
+    const q = f.pf.find((x) => x.key === bar.dataset.ff); if (!q) return;
+    if (!tip) { tip = document.createElement("div"); tip.id = "fTip"; tip.className = "ftip"; document.body.appendChild(tip); }
+    tip.textContent = ""; const b = document.createElement("b"); b.textContent = "Field " + (q.suf || q.key); const sp = document.createElement("span"); sp.textContent = r1(num(q.acres)) + " ac · " + (f.keys.has(q.key) ? "in an application" : "not in an application"); tip.append(b, sp);
+    tip.hidden = false; const r = bar.getBoundingClientRect(), box = fb.getBoundingClientRect(); tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, r.left + r.width / 2 - tip.offsetWidth / 2)) + "px"; tip.style.top = Math.max(6, box.top - tip.offsetHeight - 6) + "px"; });
+  window.addEventListener("hashchange", () => { const tip = $("fTip"); if (tip) tip.hidden = true; fCardClose(); });
+  document.addEventListener("scroll", () => { const tip = $("fTip"); if (tip) tip.hidden = true; fCardClose(); }, true);
+
   // ---- clicks on the Explore pages: a click selects, sorts or clears; only an "open in Stages" link opens an application ----
   const xTab = () => ((location.hash.split("/")[1] || "") === "explore" ? (location.hash.split("/")[2] || "farms") : "");
   const xPick = (el) => {
@@ -3959,6 +4111,15 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
     const s1 = t.closest("[data-xfarmsort]"); if (s1) { const k = s1.dataset.xfarmsort; XS.farmSort = [k, XS.farmSort[0] === k ? -XS.farmSort[1] : (k === "name" ? 1 : -1)]; xFarms(); return; }
     const s2 = t.closest("[data-xfsort]"); if (s2) { const k = s2.dataset.xfsort; XS.fsort = [k, XS.fsort[0] === k ? -XS.fsort[1] : 1]; xFields(); return; }
     const s3 = t.closest("[data-xrsort]"); if (s3) { const k = s3.dataset.xrsort; XS.rsort = [k, XS.rsort[0] === k ? -XS.rsort[1] : (k === "name" ? 1 : -1)]; xRank(); return; }
+    // Field sizes chart: a click gives that field's details. In the table it opens a small card and never the farm; in a farm's panel it also finds the field on the map.
+    if (t.id === "fCardX") { fCardClose(); return; }
+    const cf = t.closest("[data-fcardfarm]"); if (cf) { XS.farm = cf.dataset.fcardfarm; XS.ff = { farm: XS.farm, key: cf.dataset.fcardkey }; fCardClose(); xFarms(); return; }
+    const fb = t.closest(".fbars"); if (fb) { const bar = fbarAt(fb, e.clientX), f = (XS.farms || []).find((x) => x.k === fb.dataset.fbars); if (!bar || !f) return;
+      if (FP && FP.f && FP.f.k === f.k) { fCardClose(); farmField(XS.ff && XS.ff.key === bar.dataset.ff ? null : bar.dataset.ff, true); }
+      else if ($("fCard") && bar.classList.contains("sel")) fCardClose(); else fCard(f, bar.dataset.ff, bar);
+      return; }
+    if (t.closest("#fCard")) return;
+    if ($("fCard")) { fCardClose(); if (!t.closest("#fPop") && !t.closest("tr[data-xfarm]")) return; }
     if (t.closest("#fPop")) return;
     if (xPick(t)) return;
     // a click anywhere else: on the strip outside every dot it clears the strip's choice; outside the cards it clears whatever is picked
@@ -3967,6 +4128,7 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
     else if (tab !== "fields" && tab !== "rank" && XS.farm && !t.closest("tr[data-xfarm]")) { XS.farm = null; closePop(); xFarms(); }
   });
   document.addEventListener("keydown", (e) => { if (!xTab()) return;
+    if (e.key === "Escape" && $("fCard")) { fCardClose(); return; }
     if (e.key === "Escape" && XS.farm && xTab() !== "fields" && xTab() !== "rank") { XS.farm = null; closePop(); xFarms(); return; }
     if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest && e.target.closest("tr[data-xfarm],tr[data-xfrow],tr[data-xrsel]"); if (tr && e.target === tr) { e.preventDefault(); const sel = tr.getAttribute("data-xfarm") ? "data-xfarm" : tr.getAttribute("data-xfrow") ? "data-xfrow" : "data-xrsel", v = tr.getAttribute(sel); xPick(tr);
       const again = [...document.querySelectorAll("tr[" + sel + "]")].find((x) => x.getAttribute(sel) === v); if (again) again.focus(); } });
@@ -4037,7 +4199,7 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
         ["Edit a field", "<b>Edit field ›</b> opens that field's form in a panel at the top of the window, with the grid and the map under it. It is laid out like the field panel of a new application: field, acres, soil pH and one lime-recommendation box (lb/acre or tons/acre) on top, then the same five side tabs. A red star marks the values the ranking needs; a red outline, or a red dot on a side tab, shows where one is still empty. Review and save as for a stage."],
         ["Add a field", "<b>+ Add a field</b> offers the farm's fields that are not yet in the application. Or click the field on the map. Step 1 takes the field and its acres; step 2 opens by itself for its soil pH, lime recommendation and lab report, and <b>Skip for now</b> leaves them for later."],
         ["Remove a field", "<b>Delete…</b> removes the field row after a confirmation. To keep it on record without counting it, set its status to Excluded or Withdrawn instead."],
-        ["Use the map", "On any map of the fields, a click on one of the application's fields opens it for editing, and a click on another field of the farm starts adding it."],
+        ["Use the map", "Click a line of a fields table and the map zooms to that field, outlines it and labels it; click the line again to clear. On any map of the fields, a click on one of the application's fields opens it for editing, and a click on another field of the farm starts adding it; where the application cannot be changed the click only marks and labels the field. Every map uses the same look, listed under it: fields in the application are amber; a selected one gets a white casing and a bold white label; a selected field that is not in the application gets a dashed blue outline and an italic blue label; red is only the three-year rule."],
         ["Three-year rule", "When a field of the application was limed and paid through the program within the last three fiscal years, a red box at the top of every stage says so, with the acres still available. The field's line is tinted red, and it has a red outline on the map."]],
       tip: "<b>After changing a field's soil values</b>, open the ranking and save it again so the application's totals and score are refreshed." },
     { k: "rank", t: "Ranking an application", go: ["#/stages", "Go to Stages"],
@@ -4076,7 +4238,7 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
       tip: "Only PDF files can be attached. Files can be attached and deleted on a closed application too. The four program documents are never attached automatically: print or save one as PDF, then attach it if the district wants it kept with the application." },
     { k: "explore", t: "Explore: farms, fields, ranking and funding", go: ["#/explore", "Go to Explore"],
       intro: "Three pages that look across the applications. On these pages a click only selects; nothing opens unless you ask for it.",
-      steps: [["Farms", "One line per farm: its size, its field sizes, its applications and its average soil pH. Click a farm for its map and record; click it again, or anywhere else, to close."],
+      steps: [["Farms", "One line per farm: its size, its field sizes, its applications and its average soil pH. Click a farm for its map and record; click it again, or anywhere else, to close. <b>Field sizes</b> shows one bar per field, largest first: point at a bar to see which field it is, and click it for that field's size and applications. In a farm's panel a click on a bar also finds the field on the map, and a click on a field of the map marks its bar."],
         ["Fields", "The soil pH strip has one dot per application. Click a dot to see only its fields; click a line of the table to see that field in the figures and on the strip. Either way the strip dims outside the range of that application's fields and marks its lowest and highest field pH."],
         ["Ranking and funding", "Scores, tons and dollars for every application, as figures, graphs and a table. Click a line or a point to see that application in all of them."],
         ["Open an application", "Only the small <b>open in Stages ›</b> link on a line opens the application."]] },
@@ -4090,9 +4252,9 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
       intro: "How to correct a saved value, and how to remove an application that should not exist.",
       steps: [["Correct a value", "Open the stage, click <b>Edit this stage</b>, change the value, then review and save. The form recalculates what depends on it."],
         ["Get a hidden value back", "When a choice hides a box, its value is emptied but kept aside. If the box shows again, <b>Restore the earlier value</b> brings it back."],
-        ["Closed applications", "A closed application cannot be changed, apart from its files."],
+        ["Closed applications", "A closed application is locked, apart from its files. To correct a value, click <b>Unlock to correct…</b> at the top of the application, read the warning and click <b>Unlock this application</b>. Its stages and fields can then be edited, reviewed and saved as usual. It locks again when you leave the application, or with <b>Lock it now</b>."],
         ["Delete an application", "<b>Delete application…</b> at the top of an application works at any stage. Step 1 asks for a backup downloaded on that computer within the last hour; step 2 lists what will be removed and asks you to type the AEP ID. When it is done the page goes to <b>Stages</b> with a green line confirming what was deleted."]],
-      tip: "<b>Deleting cannot be undone.</b> It removes the application, its fields and its files for every app that reads this data. The backup is the only way back." },
+      tip: "<b>Correcting a closed application</b> can reopen it (on Costs, clearing the approval, payment date or check number), changes what the three-year rule tells other applications, and can leave printed or attached papers out of step. <b>Deleting cannot be undone.</b> It removes the application, its fields and its files for every app that reads this data. The backup is the only way back." },
     { k: "backup", t: "Backup", go: ["#/help/backup", "Download a backup"],
       intro: "A copy of everything, kept outside ArcGIS Online.",
       steps: [["Download", "<b>Download backup (geodatabase)</b> saves every application, field row and attached file as one zip file. It can take a few minutes; keep the page open."],
@@ -4144,6 +4306,38 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
     if (e.target.id === "gateGo" && bkFresh()) { gateDraw.on = false; gateDraw(); const b = $("appDel"); if (b) b.click(); }
   }, true);
   try { new MutationObserver(() => { if (gateDraw.on && $("delGate") && bkFresh() && $("gateGo") && $("gateGo").disabled) gateDraw(); }).observe($("bkStatus"), { childList: true, characterData: true, subtree: true, attributes: true }); } catch (e) { console.warn("backup watch", e); }
+
+  // ---- Unlock a closed application for a correction (Yasser, 26 Nov) ----
+  // A closed application stays view only until someone unlocks it on its own page and confirms the warning; it locks again on leaving the
+  // application. Done without touching the copied code: the classic rule lets the records listed in CFG.editable be edited when closed, so
+  // the unlocked application's ID is put on that list for as long as it is unlocked, and taken off again. Every save still goes through
+  // the classic review, record check and read-back.
+  const UNLOCK = { id: null, ask: false };
+  const lockedClosed = (r) => !!r && r.closed && !r.viewOnly && !canEdit(r);
+  const isUnlocked = (r) => !!r && UNLOCK.id != null && r.id === UNLOCK.id;
+  function relock() { if (UNLOCK.id == null) return; const i = CFG.editable.indexOf(UNLOCK.id); if (i >= 0) CFG.editable.splice(i, 1); UNLOCK.id = null; }
+  function unlockHtml(r) {
+    if (!r || r.viewOnly) return "";
+    if (isUnlocked(r)) return '<div class="unlk on" role="status"><i aria-hidden="true">!</i><div><b>Unlocked for a correction</b>This ' + (r.closed ? "closed " : "") + "application can be edited on this page until you leave it; then it locks again. Every change is still reviewed before it is saved." +
+      '</div><button type="button" class="ubtn" id="unlockOff">Lock it now</button></div>';
+    if (!lockedClosed(r) || !UNLOCK.ask) return "";
+    return '<div class="unlk ask" role="alertdialog" aria-label="Unlock this closed application"><i aria-hidden="true">!</i><div><b>Unlock ' + esc(r.id) + " to correct it?</b>This application is closed" + (r.ended ? " (" + esc(String(r.statusText).replace(/\.$/, "")) + ")" : "") + ". Unlocking lets you edit its stages and fields until you leave the application. Before you change anything:<ul>" +
+      (r.ended ? "<li><b>It can reopen.</b> Changing the application status on Approval puts the application back among the open ones.</li>"
+               : "<li><b>It can reopen.</b> On Costs, clearing the reimbursement approval, the payment date or the check number moves the application back to 5 Costs and empties its closed date.</li>") +
+      "<li><b>The three-year rule reads it.</b> Changing its fields, treated acres or the date the lime was applied changes what other applications are told is available.</li>" +
+      "<li><b>Paper may no longer match.</b> A letter, agreement or cost verification form already printed or attached will differ from the corrected record; replace the attached PDF under Files if needed.</li></ul></div>" +
+      '<div class="ubar"><button type="button" class="ubtn go" id="unlockGo">Unlock this application</button><button type="button" class="ubtn" id="unlockNo">Keep it locked</button></div></div>';
+  }
+  const unlockBtn = (r) => lockedClosed(r) ? '<button type="button" class="dbtn amber" id="unlockAsk">Unlock to correct…</button>' : "";
+  document.addEventListener("click", (e) => {
+    const id = e.target.id; if (id !== "unlockAsk" && id !== "unlockGo" && id !== "unlockNo" && id !== "unlockOff") return;
+    const r = rows.find((x) => x.id === curId); if (!r) return;
+    if (ed && !leaveEdit()) return;
+    if (id === "unlockAsk") UNLOCK.ask = true; else UNLOCK.ask = false;
+    if (id === "unlockGo" && lockedClosed(r)) { relock(); UNLOCK.id = r.id; CFG.editable.push(r.id); }
+    if (id === "unlockOff") relock();
+    renderSheet(); if (id === "unlockAsk") { const z = document.querySelector(".unlk"); if (z) z.scrollIntoView({ block: "nearest" }); }
+  });
 
   // ---- Files of an application: the classic Documents list (Attach per group, Delete, Open; PDF only; also on closed applications) ----
   const filesLink = (r, on) => '<a class="rs fl' + (on ? " view" : "") + '" href="#/app/' + encodeURIComponent(r.id) + '/files"><i class="gi">▤</i><b>Files</b><span>attach, open, delete</span></a>';
@@ -4246,6 +4440,9 @@ tr.tyrow2 td{background:rgba(255,84,56,.16)}tr.tyrow2 td:first-child{box-shadow:
         if (!/^#\/stages/.test(location.hash)) { location.replace("#/stages"); return; } }
       else if (delNote && !/^#\/stages/.test(location.hash)) delNote = null; }
     const h = location.hash.replace(/^#\/?/, "").split("/")[0] || "home"; HM = null;
+    // an unlocked closed application locks again as soon as the page is no longer one of its own pages
+    if (UNLOCK.id != null && !(h === "app" && decodeURIComponent(location.hash.split("/")[2] || "") === UNLOCK.id)) relock();
+    if (h !== "app" || decodeURIComponent(location.hash.split("/")[2] || "") !== curId) UNLOCK.ask = false;
     document.querySelector(".app").classList.toggle("landing", h === "home");
     if (tool && !tool.busy) tool = null;      // an add or delete panel never outlives the page it was opened on (as in the classic view)
     MODELS = rows.map(model);            // always from the applications as last read (they are re-read after every save, add or delete)
