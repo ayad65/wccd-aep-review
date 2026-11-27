@@ -96,11 +96,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 #map{flex:1;min-height:0;overflow:hidden;background:#1d232c;position:relative}
 #map arcgis-map{display:block;width:100%;height:100%}
 #map svg{display:block;width:100%;height:100%}
-#map svg .fp{cursor:pointer}#map svg .fp:hover{stroke-width:3.5}
+#map svg .fp{cursor:pointer;vector-effect:non-scaling-stroke}#map svg path{vector-effect:non-scaling-stroke}#map svg .fp:hover{stroke-width:3.5}
 .basesw{position:absolute;top:8px;right:8px;z-index:2;display:flex;background:#fff;border:1px solid rgba(26,29,33,.45);border-radius:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .basesw button{all:unset;cursor:pointer;padding:6px 12px;font-size:13px;font-weight:600;color:#1A1D21}
 .basesw button[aria-pressed="true"]{background:#14323A;color:#fff}
 .basesw button:focus-visible{outline:3px solid #F0A202;outline-offset:-3px}
+.mapnav{position:absolute;top:8px;left:8px;z-index:2;display:flex;flex-direction:column;gap:4px}
+.mapnav button{min-height:32px;min-width:32px;padding:0 8px;font-size:16px;font-weight:600;background:#fff;color:#1A1D21;border:1px solid rgba(26,29,33,.45);border-radius:6px}
+.mapnav button.txt{font-size:12px}
+#map svg{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#map svg.dragging{cursor:grabbing}
 .mapnote{position:absolute;left:8px;bottom:8px;font-size:12px;color:var(--dim);background:rgba(11,14,19,.8);padding:2px 8px;border-radius:6px}
 .maplegend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 14px;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}
 .maplegend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
@@ -161,6 +165,8 @@ const LAB_MAIN = ["SampleIDAsPrinted","LabName","LabNo","DateSampled","DateTeste
 const EVN = { form: "Form", planMap: "Plan map", planName: "Name", fieldTable: "Table", fsa: "FSA", labTyped: "Lab", labHand: "Hand-written", ranking: "Ranking" };
 
 let BORN = null, P = null, LK = null, MODE = "", STEP = 0, dirty = false;
+let CALC = { p: new Set(), r: new Set() };
+const isCalc = (scope, k) => (scope === "p" ? CALC.p : CALC.r).has(String(k).toLowerCase());
 const defP = (k) => (BORN && BORN.P[k]) || { field: k, label: k };
 const defR = (k) => (BORN && BORN.R[k]) || { field: k, label: k };
 const labelP = (k) => ({ FiscalYear: "Funding fiscal year", AEPSequence: "Sequence in the fiscal year" }[k] || defP(k).label || k);
@@ -182,12 +188,23 @@ function fromPacket(pk) {
     const vals = {}; for (const [k, v] of Object.entries(r)) { if (k.startsWith("_") || ROW_SKIP.includes(k) || !hasV(v)) continue; vals[k] = { scan: v, v, chk: true }; }
     for (const [k, v] of Object.entries(r._suggested || {})) if (!vals[k] && hasV(v)) vals[k] = { scan: v, v: null, chk: false };
     const id = r.FieldNum ? farm + "-" + r.FieldNum : "";
-    st.rows.push({ FieldID: id, orig: id, matched: true, vals, labPage: r._labPage, ev: r._evidence || {} });
+    st.rows.push({ FieldID: id, orig: id, matched: true, vals, labPage: r._labPage, ev: r._evidence || {}, total: null });
   }
   for (const r of (pk.suggested && pk.suggested.FieldRows) || []) {
     const vals = {}; for (const [k, v] of Object.entries(r.values || {})) if (hasV(v) && !ROW_SKIP.includes(k)) vals[k] = { scan: v, v: null, chk: false };
-    st.rows.push({ FieldID: "", orig: r.FieldID || "", matched: false, vals, labPage: r.labPage, ev: r.evidence || {}, labNames: r.labs || [] });
+    st.rows.push({ FieldID: "", orig: r.FieldID || "", matched: false, vals, labPage: r.labPage, ev: r.evidence || {}, labNames: r.labs || [], total: null });
   }
+  for (const r of st.rows) {
+    const lb = r.vals.LimeRecLbPerAcre;
+    if (!(lb && hasV(lb.scan))) {
+      const u = r.vals.LimeRecUnitAsWritten, t = r.vals.LimeRecTonsPerAcre;
+      const fromU = u && /^\s*[\d,.]+/.test(String(u.scan)) ? num(String(u.scan).replace(/,/g, "")) : null, fromT = t && num(t.scan) ? Math.round(num(t.scan) * 2000) : null;
+      const n = fromU || fromT; const src = fromU ? u : t;
+      if (n) r.vals.LimeRecLbPerAcre = { scan: n, v: src && hasV(src.v) ? n : null, chk: !!(src && src.chk), derived: fromU ? "the rate as written" : "the tons/acre figure" };
+    }
+    for (const [k, o] of Object.entries(r.vals)) if (isCalc("r", k)) { o.v = null; o.calc = true; }
+  }
+  for (const [k, o] of Object.entries(st.parent)) if (isCalc("p", k)) { o.v = null; o.calc = true; }
   return st;
 }
 const curVal = (o) => (o ? o.v : null);
@@ -202,8 +219,8 @@ function setBar(h) { $("bar").hidden = !h; $("bar").innerHTML = h || ""; }
 
 function screenUpload(msg) {
   MODE = ""; setSteps(null); $("sub").textContent = "";
-  $("main").innerHTML = '<div class="card" style="max-width:720px;margin:0 auto"><div class="drop" id="drop"><p style="margin:0 0 6px;color:var(--ink)"><b>Choose a results file</b></p><p style="margin:0 0 12px">The .json file saved by “Scan intake test” (named like scan-packet-farm0083-2026-11-25.json)</p><input type="file" id="pf" accept=".json,application/json"></div>' +
-    (msg ? '<p class="err">' + esc(msg) + "</p>" : "") + '<p class="note">Nothing is saved until you press Create or Update at the end. The scanned application inside the file is for viewing only; attach the PDF on the Files tab afterwards.</p></div>';
+  $("main").innerHTML = '<div class="card" style="max-width:720px;margin:0 auto"><div class="drop" id="drop"><p style="margin:0 0 6px;color:var(--ink)"><b>Choose a results file</b></p><p style="margin:0 0 12px">The .json file saved by “Scan intake” (named like scan-packet-farm0083-2026-11-25.json)</p><input type="file" id="pf" accept=".json,application/json"></div>' +
+    (msg ? '<p class="err">' + esc(msg) + "</p>" : "") + '<p class="note">Nothing is saved until you press Create or Update at the end. The scanned application inside the file is for viewing only; attach the PDF on the application\'s Files page (group Application) afterwards.</p></div>';
   setBar("");
   const d = $("drop"); d.addEventListener("dragover", (e) => { e.preventDefault(); d.classList.add("over"); }); d.addEventListener("dragleave", () => d.classList.remove("over"));
   d.addEventListener("drop", (e) => { e.preventDefault(); d.classList.remove("over"); if (e.dataTransfer.files[0]) openPacket(e.dataTransfer.files[0]); });
@@ -280,9 +297,21 @@ function drawScan() {
   if (!S.files.length) { b.innerHTML = '<p class="note" style="margin:0">This results file has no scan in it.</p>'; return; }
   if (!PAGES.length) { b.innerHTML = '<p class="note" style="margin:0">' + (renderScan.error ? "The scan could not be shown: " + esc(renderScan.error) : "Loading the scan …") + "</p>"; return; }
   b.innerHTML = '<div class="pagebar">' + PAGES.map((_, i) => '<button data-page="' + i + '" class="' + (i === curPage ? "on" : "") + '">' + (i + 1) + "</button>").join("") +
-    '<span class="zbar" style="margin-left:auto"><button data-z="out" aria-label="Zoom out">−</button><span id="zpct"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="fit">Fit width</button></span></div>' +
+    '<span class="zbar" style="margin-left:auto"><button data-z="out" aria-label="Zoom out">−</button><span id="zpct"></span><button data-z="in" aria-label="Zoom in">+</button><button data-z="fit">Fit width</button><button data-scanwin="1" title="Open the scan in a separate window that stays open beside the Dashboard">Own window ↗</button></span></div>' +
     '<div class="pv" id="pv"><div class="stage" id="stage"><img alt="Scanned page ' + (curPage + 1) + '" src="' + PAGES[curPage] + '"></div></div><p class="note" style="margin:4px 0 0">Ctrl + mouse wheel zooms; drag to move around a zoomed page.</p>';
   ZC = attachZoom($("pv"), $("stage"), ZS, (z) => { const e = $("zpct"); if (e) e.textContent = Math.round(z * 100) + "%"; });
+}
+function openScanWindow() {
+  if (!PAGES.length) return null;
+  const w = window.open("", "wccdScan", "width=900,height=1000");
+  if (!w) { alertLine("The browser blocked the separate window. Allow pop-ups for this site and try again."); return null; }
+  const title = "Scan · " + (P.aepId || S.sys.SourceFileName || "application");
+  w.document.open();
+  w.document.write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{margin:0;background:#0B0E13;color:#F6F7F9;font:14px system-ui,sans-serif}header{position:sticky;top:0;display:flex;gap:6px;align-items:center;padding:8px 12px;background:#151A22;border-bottom:1px solid #323B49}button{font:inherit;min-height:30px;padding:2px 10px;border-radius:7px;border:1px solid #323B49;background:#1F2630;color:#F6F7F9;cursor:pointer}main{padding:12px}img{display:block;width:100%;margin:0 auto 14px;background:#fff;border-radius:6px}.p{font-size:12px;color:#9CA5B2;margin:0 0 4px}</style></head><body><header><b style="margin-right:auto">' + esc(title) + '</b><button onclick="z(1/1.25)">−</button><button onclick="z(1.25)">+</button><button onclick="z(0)">Fit</button></header><main id="m">' +
+    PAGES.map((src, i) => '<p class="p">Page ' + (i + 1) + '</p><img alt="Page ' + (i + 1) + '" src="' + src + '">').join("") +
+    '</main><script>var k=1;function z(f){k=f?Math.min(6,Math.max(1,k*f)):1;document.querySelectorAll("img").forEach(function(i){i.style.width=(k*100)+"%"});}<\/script></body></html>');
+  w.document.close(); try { w.focus(); } catch (e) { /* ignore */ }
+  return w;
 }
 function goPage(n) { if (n >= 0 && n < PAGES.length) { curPage = n; drawScan(); } }
 
@@ -297,6 +326,8 @@ function inputFor(d, val, attrs, name) {
 }
 function arrowRow(scope, key, o, d, label, page) {
   const at = 'data-scope="' + scope + '" data-k="' + esc(key) + '"';
+  if (o.calc || isCalc(scope[0] === "r" ? "r" : "p", key)) return '<div class="ar"><span class="lbl">' + esc(label) + '</span><span class="sv none">calculated from the other values</span><span></span><span class="sv none">calculated by the Dashboard</span></div>';
+  if (o.derived) label += " (taken from " + o.derived + ")";
   const hasScan = hasV(o.scan), copied = hasScan && hasV(o.v) && same(o.v, o.scan);
   const left = hasScan ? '<span class="sv"><span>' + esc(showVal(d, o.scan)) + "</span>" + (page ? '<button class="pg" data-page="' + (page - 1) + '">p' + page + "</button>" : "") + "</span>" : '<span class="sv none">not in the scan</span>';
   const mid = !hasScan ? "<span></span>" : copied ? '<span class="arw same" title="Copied">✓</span>' : '<button class="arw go" ' + at + ' data-copy="1" title="Copy into the application" aria-label="Copy ' + esc(label) + '">→</button>';
@@ -311,7 +342,7 @@ function scopeKeys(sc) { if (sc[0] === "r") return Object.keys(S.rows[+sc.slice(
 let usedKeys = new Set(); const otherKeys = () => Object.keys(S.parent).filter((k) => !usedKeys.has(k));
 
 /* ---------- screen 2: new application review ---------- */
-const NEW_STEPS = ["Application", "Fields", "Lab Data", "Documents", "Review"];
+const NEW_STEPS = ["Application", "Fields", "Lab Data", "Review"];
 function screenNew() {
   MODE = "new"; setSteps(NEW_STEPS); let right = "";
   if (STEP === 0) {
@@ -323,11 +354,10 @@ function screenNew() {
     const other = otherKeys(); if (other.length) right += groupHead("Other values", "po", S.parent, other) + other.map((k) => arrowRow("p", k, S.parent[k], defP(k), labelP(k), S.pageOf[k])).join("");
   } else if (STEP === 1) right = fieldsStep();
   else if (STEP === 2) right = labStep();
-  else if (STEP === 3) right = '<div class="gh"><span>Documents</span></div><p>The scanned application is shown on the left for reading only.</p><p class="note">It is <b>not attached</b> to the application. After saving, open the application\'s Files tab and attach the PDF under the application packet group.</p>' + (S.notes.length ? '<div class="gh"><span>Hand-written notes found in the scan</span></div>' + S.notes.map((n) => '<div class="flag info">' + esc(n.text) + ' <button class="pg" data-page="' + (n.page - 1) + '">p' + n.page + "</button></div>").join("") : "");
-  else right = reviewNew();
+  else right = docNote() + reviewNew();
   $("main").innerHTML = '<div class="cols">' + scanHtml() + '<section class="ez">' + right + "</section></div>";
   drawScan(); renderScan();
-  setBar('<span><button id="back"' + (STEP === 0 ? " disabled" : "") + ">‹ Back</button></span><span class=\"note\" id=\"msg\"></span><span>" + (STEP < 4 ? '<button class="pri" id="next">Next: ' + NEW_STEPS[STEP + 1] + " ›</button>" : '<button class="pri" id="create">Create application</button>') + "</span>");
+  setBar('<span><button id="back"' + (STEP === 0 ? " disabled" : "") + ">‹ Back</button></span><span class=\"note\" id=\"msg\"></span><span>" + (STEP < 3 ? '<button class="pri" id="next">Next: ' + NEW_STEPS[STEP + 1] + " ›</button>" : '<button class="pri" id="create">Create application</button>') + "</span>");
 }
 const chips = (ev) => Object.entries(ev || {}).filter(([, v]) => hasV(v)).map(([k, v]) => '<span class="chip">' + esc(EVN[k] || k) + ": " + esc(v) + "</span>").join("");
 function fieldOptions(sel, rowIdx) {
@@ -343,9 +373,11 @@ function fieldsStep() {
     return '<div class="frow ' + (ok ? "in" : "out") + '"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + (r.matched ? "Read as " + esc(r.orig || "?") : "Not placed by the reading tool") + '</b><span class="note">' + nScan + " values in the scan" + (r.labPage ? ' · <button class="pg" data-page="' + (r.labPage - 1) + '">lab p' + r.labPage + "</button>" : "") + (r.labNames && r.labNames.length ? " · lab " + esc(r.labNames.join(", ")) : "") + "</span></div>" +
       "<div>" + chips(r.ev) + "</div>" +
       '<div class="pick"><select class="tsel" data-rowfid="' + i + '" aria-label="Field on the map">' + fieldOptions(r.FieldID, i) + '</select><button data-map="' + i + '">Pick on map</button></div>' +
-      (ok ? arrowRow("r" + i, "TreatedAcresInField", tr, defR("TreatedAcresInField"), "Treated acres (map: " + (polyOf(r.FieldID).acres ?? "–") + " ac)", null) : '<p class="note" style="margin:6px 0 0">Not included. Choose its field on the map to bring its values in, or leave it out.</p>') + "</div>"; }).join("");
+      (ok ? '<div class="ar"><span class="lbl">Total acres in field (map: ' + esc(polyOf(r.FieldID).acres ?? "–") + ' ac; change it to what the application says)</span><span class="sv' + (hasV(r.vals.AcresFromLab && r.vals.AcresFromLab.scan) || hasV(r.vals.AcresFromRanking && r.vals.AcresFromRanking.scan) ? "" : " none") + '">' + esc([r.vals.AcresFromLab && hasV(r.vals.AcresFromLab.scan) ? "lab " + r.vals.AcresFromLab.scan : "", r.vals.AcresFromRanking && hasV(r.vals.AcresFromRanking.scan) ? "ranking " + r.vals.AcresFromRanking.scan : ""].filter(Boolean).join(" · ") || "no other acreage in the scan") + '</span><span></span><span class="fv has"><input type="number" step="any" data-rowtot="' + i + '" value="' + esc(rowTotal(r) ?? "") + '" aria-label="Total acres in field"></span></div>' +
+        arrowRow("r" + i, "TreatedAcresInField", tr, defR("TreatedAcresInField"), "Treated acres", null) : '<p class="note" style="margin:6px 0 0">Not included. Choose its field on the map to bring its values in, or leave it out.</p>') + "</div>"; }).join("");
   return h;
 }
+function rowTotal(r) { if (hasV(r.total)) return r.total; const p = polyOf(r.FieldID); return p ? p.acres ?? null : null; }
 function labStep() {
   const rows = S.rows.map((r, i) => [r, i]).filter(([r]) => polyOf(r.FieldID));
   if (!rows.length) return '<p class="note">No fields are included yet. Choose them on the Fields step.</p>';
@@ -365,30 +397,43 @@ function problemsNew() {
   for (const [, keys] of GROUPS) for (const k of keys) if (defP(k).required && !hasV(curVal(S.parent[k]))) out.push({ level: "amber", msg: labelP(k) + " is not filled in (it can be added later).", step: 0 });
   const waiting = Object.values(S.parent).filter((o) => hasV(o.scan) && !hasV(o.v)).length + S.rows.filter((r) => polyOf(r.FieldID)).reduce((a, r) => a + Object.values(r.vals).filter((o) => hasV(o.scan) && !hasV(o.v)).length, 0);
   if (waiting) out.push({ level: "info", msg: waiting + " value(s) from the scan were not copied across. That's fine if you meant to leave them out.", step: 0 });
+  S.rows.filter((r) => polyOf(r.FieldID)).forEach((r) => { const tot = num(rowTotal(r)), trv = num(curVal(r.vals.TreatedAcresInField)) ?? tot;
+    if (tot !== null && tot <= 0) out.push({ level: "red", msg: r.FieldID + ": total acres must be above 0.", step: 1 });
+    if (tot !== null && trv !== null && trv > tot) out.push({ level: "red", msg: r.FieldID + ": treated acres (" + trv + ") are more than total acres (" + tot + "). Raise Total acres to what the application says, or lower Treated acres.", step: 1 });
+    const ph = num(curVal(r.vals.SoilpH)); if (ph !== null && (ph < 0 || ph > 14)) out.push({ level: "red", msg: r.FieldID + ": soil pH " + ph + " is outside 0–14.", step: 2 });
+    const lime = num(curVal(r.vals.LimeRecLbPerAcre)); if (lime !== null && lime < 0) out.push({ level: "red", msg: r.FieldID + ": lime recommendation can't be negative.", step: 2 });
+    if (!hasV(curVal(r.vals.LimeRecLbPerAcre))) out.push({ level: "amber", msg: r.FieldID + ": no lime recommendation copied in" + (r.vals.LimeRecLbPerAcre && hasV(r.vals.LimeRecLbPerAcre.scan) ? " (the scan has " + r.vals.LimeRecLbPerAcre.scan + " lb/acre waiting)" : "") + ". The ranking needs it; the application will wait at 1 Intake without it.", step: 2 }); });
   if (LK && LK.existing && aepFrom() === LK.existing.aepId) out.push({ level: "red", msg: "AEP ID " + aepFrom() + " already exists. Change the sequence in step 1, or go back and choose Update.", step: 0 });
   return out;
+}
+function noteText() { const n = S.sys.Notes || ""; const line = "Entered from scanned packet " + (S.sys.SourceFileName || "") + ", " + new Date().toISOString().slice(0, 10) + "."; return /scanned packet/i.test(n) ? n : (n ? n + " " : "") + line; }
+// Where the scanned PDF goes (Yasser, 26 Nov: no Documents step; a note on Review instead). Hand-written notes found in the scan are listed here too.
+function docNote() {
+  return '<div class="flag info" style="margin-bottom:12px"><b>The scanned PDF is not attached by the import.</b> After the application is created or updated, attach it as a PDF on the application\'s <b>Files</b> page in the Dashboard, under the group <b>Application</b>.</div>' +
+    (S.notes.length ? '<div class="gh"><span>Hand-written notes found in the scan</span></div>' + S.notes.map((n) => '<div class="flag info">' + esc(n.text) + ' <button class="pg" data-page="' + (n.page - 1) + '">p' + n.page + "</button></div>").join("") : "");
 }
 function reviewNew() {
   const pr = problemsNew(); const inc = Object.values(S.parent).filter((o) => hasV(o.v)).length; const rows = S.rows.filter((r) => polyOf(r.FieldID));
   return '<div class="gh"><span>Review and create</span></div><div class="sum" style="color:var(--ezdim)"><span>AEP ID <b style="color:var(--ezink)">' + esc(aepFrom() || "not set") + '</b></span><span><b style="color:var(--ezink)">' + inc + '</b> application values</span><span><b style="color:var(--ezink)">' + rows.length + "</b> fields: " + esc(rows.map((r) => r.FieldID).join(", ") || "none") + "</span></div>" +
     '<div class="gh"><span>Before saving</span></div>' + (pr.length ? pr.map((p) => '<div class="flag ' + p.level + '">' + esc(p.msg) + ' <button class="pg" data-step="' + p.step + '">go to step ' + (p.step + 1) + "</button></div>").join("") : '<div class="flag info">Nothing blocks saving.</div>') +
     (S.flags.length ? '<div class="gh"><span>Flags from the reading tool</span></div>' + S.flags.map((f) => '<div class="flag ' + (f.level === "red" ? "red" : f.level === "amber" ? "amber" : "info") + '">' + esc(f.msg) + (f.page ? ' <button class="pg" data-page="' + (f.page - 1) + '">p' + f.page + "</button>" : "") + "</div>").join("") : "") +
-    '<p class="note" style="margin-top:10px">Saved through New application, with the same rules and default values. Notes will read: “' + esc(S.sys.Notes || "") + "”</p>";
+    '<p class="note" style="margin-top:10px">Saved through New application, with the same rules and default values. Notes will read: “' + esc(noteText()) + "”</p>";
 }
-function newRowObj(id, vals, pick) {
-  const p = polyOf(id); const o = { FieldNum: sufOf(id), FieldGlobalID: p.globalId || null, TotalAcresInField: p.acres ?? null };
-  for (const [k, x] of Object.entries(vals)) { const v = pick(k, x); if (hasV(v)) o[k] = v; }
+function newRowObj(id, vals, pick, total) {
+  const p = polyOf(id); const tot = hasV(total) ? num(total) : p.acres ?? null; const o = { FieldNum: sufOf(id), FieldGlobalID: p.globalId || null, TotalAcresInField: tot };
+  for (const [k, x] of Object.entries(vals)) { if (isCalc("r", k) || k === "TotalAcresInField") continue; const v = pick(k, x); if (hasV(v)) o[k] = v; }
+  if (hasV(p.acres) && hasV(tot) && Math.abs(tot - p.acres) > 1e-6 && !hasV(o.AcresFromMap)) o.AcresFromMap = p.acres;
   if (!hasV(o.TreatedAcresInField)) o.TreatedAcresInField = o.TotalAcresInField; return o;
 }
 function aliasesFor(pairs) { const out = []; for (const [orig, target] of pairs) for (const a of S.aliases) if (orig && a.a_FieldKey === orig) out.push({ ...a, a_FieldKey: target }); return out; }
 function payloadNew() {
-  const parent = {}; for (const [k, o] of Object.entries(S.parent)) if (hasV(o.v)) parent[k] = o.v;
+  const parent = {}; for (const [k, o] of Object.entries(S.parent)) if (hasV(o.v) && !isCalc("p", k)) parent[k] = o.v;
   if (parent.FarmID) { parent.FarmID = normFarm(parent.FarmID); if (S.sys.FarmIDSource) parent.FarmIDSource = S.sys.FarmIDSource; }
   const rows = S.rows.filter((r) => polyOf(r.FieldID));
-  const FieldRows = rows.map((r) => newRowObj(r.FieldID, r.vals, (k, x) => x.v));
+  const FieldRows = rows.map((r) => newRowObj(r.FieldID, r.vals, (k, x) => x.v, r.total));
   const AliasRows = aliasesFor(rows.map((r) => [r.orig, r.FieldID]));
   parent.FieldsCount = FieldRows.length || null; parent.RecordAliases = AliasRows.length ? "Yes" : "No"; if (S.sys.SourceFileName) parent.SourceFileName = S.sys.SourceFileName;
-  return { parent, FieldRows, AliasRows, note: S.sys.Notes || "", source: { aepId: aepFrom(), file: S.sys.SourceFileName || "" } };
+  return { parent, FieldRows, AliasRows, note: noteText(), source: { aepId: aepFrom(), file: S.sys.SourceFileName || "" } };
 }
 
 /* ---------- screen 3: update / compare, with reassignment ---------- */
@@ -396,7 +441,7 @@ let CMP = null;
 function exRows() { const ex = LK.existing; return (ex.fieldRows || []).map((r) => ({ ...r, FieldID: r.FieldID || normFarm((ex.values || {}).FarmID) + "-" + r.FieldNum })); }
 function buildCompare() {
   const exv = LK.existing.values || {}; const items = [];
-  for (const [k, o] of Object.entries(S.parent)) { if (!hasV(o.scan)) continue; const diff = !same(exv[k], o.scan); items.push({ k, old: exv[k], nu: o.scan, diff, on: diff && o.chk, page: S.pageOf[k] }); }
+  for (const [k, o] of Object.entries(S.parent)) { if (!hasV(o.scan) || isCalc("p", k)) continue; const diff = !same(exv[k], o.scan); items.push({ k, old: exv[k], nu: o.scan, diff, on: diff && o.chk, page: S.pageOf[k] }); }
   for (const k of Object.keys(exv)) if (!(S.parent[k] && hasV(S.parent[k].scan)) && GROUPS.some(([, ks]) => ks.includes(k)) && hasV(exv[k])) items.push({ k, old: exv[k], nu: null, diff: false, kept: true, on: false });
   const ids = new Set(exRows().map((r) => r.FieldID));
   const rows = S.rows.map((r) => ({ src: r, target: ids.has(r.FieldID) ? r.FieldID : polyOf(r.FieldID) ? r.FieldID : "", picks: null }));
@@ -404,7 +449,7 @@ function buildCompare() {
 }
 function rowItems(cr) {
   const ex = exRows().find((x) => x.FieldID === cr.target); const out = [];
-  for (const [k, x] of Object.entries(cr.src.vals)) { if (!hasV(x.scan)) continue; const old = ex ? ex[k] : null; const diff = !same(old, x.scan); out.push({ k, old, nu: x.scan, diff, chk: x.chk }); }
+  for (const [k, x] of Object.entries(cr.src.vals)) { if (!hasV(x.scan) || isCalc("r", k)) continue; const old = ex ? ex[k] : null; const diff = !same(old, x.scan); out.push({ k, old, nu: x.scan, diff, chk: x.chk }); }
   if (!cr.picks) { cr.picks = {}; for (const it of out) cr.picks[it.k] = it.diff && (it.chk || !ex); }
   return { ex, items: out };
 }
@@ -423,7 +468,7 @@ function screenCompare(writeable) {
   MODE = writeable ? "update" : "compare"; setSteps(null); if (!CMP) buildCompare();
   const ex = LK.existing, od = CMP.onlyDiff;
   let h = '<div class="gh"><span>' + (writeable ? "Update " : "Compare with ") + esc(ex.aepId) + '</span><span class="n">' + esc(ex.applicant || "") + " · stage " + esc(ex.stage || "?") + '</span><label class="note"><input type="checkbox" id="onlyDiff"' + (od ? " checked" : "") + "> Show only differences</label></div>" +
-    (writeable ? '<div class="gh" style="margin-top:2px"><span class="n">' + countCmp() + ' values will be changed</span><button data-cmpall="1">Copy all differences ←</button><button data-cmpnone="1">Undo all</button></div>' : '<p class="note">View only. Nothing will be written.</p>');
+    ctxLine(ex) + (writeable ? '<div class="gh" style="margin-top:2px"><span class="n">' + countCmp() + ' values chosen</span><button data-cmpall="1">Copy all differences ←</button><button data-cmpnone="1">Undo all</button></div>' : '<p class="note">View only. Nothing will be written.</p>');
   const lines = CMP.items.filter((it) => !od || it.diff).map((it) => { const i = CMP.items.indexOf(it); return cmpLine(labelP(it.k), it.old, it.nu, it.diff, it.on, it.kept, 'data-cmp="' + i + '"', writeable, it.page, defP(it.k)); }).join("");
   h += '<div class="cmp"><span class="h">Value</span><span class="h">In the record</span><span class="h"></span><span class="h">From the scan</span>' + (lines || '<span class="note" style="grid-column:1/-1">No differences in the application values.</span>') + "</div>";
   h += '<div class="gh"><span>Fields</span></div><p class="note" style="margin:0 0 6px">Choose which field each field from the scan updates: one already in the record, another field of the farm (added as new), or skip it.</p>';
@@ -436,12 +481,14 @@ function screenCompare(writeable) {
     return '<div class="frow ' + (cr.target ? "in" : "out") + '"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + (cr.src.matched ? "Read as " + esc(cr.src.orig || "?") : "Not placed by the reading tool") + "</b>" + (cr.src.labPage ? '<button class="pg" data-page="' + (cr.src.labPage - 1) + '">lab p' + cr.src.labPage + "</button>" : "") + "</div><div>" + chips(cr.src.ev) + "</div>" +
       (writeable ? '<div class="pick"><span class="note">updates</span><select class="tsel" data-target="' + i + '">' + targetOptions(cr, i) + '</select><button data-map="' + i + '">Pick on map</button></div>' : '<p class="note" style="margin:4px 0 0">Compared with ' + esc(cr.target || "nothing (no matching field)") + "</p>") + body + "</div>"; }).join("");
   const dups = dupTargets(); if (writeable && dups.length) h += '<div class="flag red">' + esc(dups.join(", ")) + " is chosen for more than one field from the scan. Choose a different field for one of them before updating.</div>";
-  if (writeable) h += '<p class="note">A blank in the scan never replaces a value in the record. Fields are never deleted. Notes gets an “Updated from scanned packet” line.</p>';
+  if (writeable) h += '<p class="note">Values the Dashboard calculates are left out. A blank in the scan never replaces a value in the record. Fields are never deleted. The Dashboard then opens its normal editing forms with your chosen values filled in, one step at a time, and you save each step there; Notes gets an “Updated from scanned packet” line.</p>';
   $("main").innerHTML = '<div class="cols">' + scanHtml() + '<section class="ez">' + h + "</section></div>";
   drawScan(); renderScan();
   const n = countCmp();
-  setBar('<span><button id="toCheck">‹ Back to the choices</button></span><span class="note" id="msg"></span><span>' + (writeable ? '<button class="pri" id="update"' + (n && !dups.length ? "" : " disabled") + ">Update " + n + " value" + (n === 1 ? "" : "s") + "</button>" : "") + "</span>");
+  setBar('<span><button id="toCheck">‹ Back to the choices</button></span><span class="note" id="msg"></span><span>' + (writeable ? '<label class="note" style="margin-right:10px"><input type="checkbox" id="keepScan"' + (S.files.length ? " checked" : " disabled") + '> Keep the scan open in its own window</label><button class="pri" id="update"' + (n && !dups.length ? "" : " disabled") + ">Send " + n + " value" + (n === 1 ? "" : "s") + " to the editing forms</button>" : "") + "</span>");
 }
+function ctxLine(ex) { const v = ex.values || {}; const bits = [ex.status || v.AppStatus ? "status " + (ex.status || v.AppStatus) : "", hasV(v.ApprovedTons) ? "approved " + v.ApprovedTons + " t" : "", hasV(v.TotalReimbursementPaid) ? "paid $" + v.TotalReimbursementPaid : "", hasV(v.EditDate) ? "last edited " + asDate(v.EditDate) + (v.Editor ? " by " + v.Editor : "") : ""].filter(Boolean);
+  return (bits.length ? '<p class="note" style="margin:0 0 4px">' + esc(bits.join(" · ")) + "</p>" : "") + (ex.closed ? '<div class="flag amber">This application is closed. The Dashboard will ask you to unlock it on its own page before the editing forms accept changes.</div>' : ""); }
 function dupTargets() { const t = CMP.rows.map((r) => r.target).filter(Boolean); return [...new Set(t.filter((x, i) => t.indexOf(x) !== i))]; }
 function countCmp() { let n = CMP.items.filter((i) => i.on).length; for (const cr of CMP.rows) { if (!cr.target) continue; const { items } = rowItems(cr); n += items.filter((it) => cr.picks[it.k] && it.diff).length; } return n; }
 function payloadUpdate() {
@@ -449,7 +496,7 @@ function payloadUpdate() {
   const update = [], add = [], pairs = [];
   for (const cr of CMP.rows) { if (!cr.target) continue; const { ex, items } = rowItems(cr); const chosen = items.filter((it) => cr.picks[it.k] && it.diff && hasV(it.nu));
     if (ex) { if (chosen.length) update.push({ objectId: ex.objectId, set: Object.fromEntries(chosen.map((it) => [it.k, it.nu])) }); pairs.push([cr.src.orig, cr.target]); }
-    else if (polyOf(cr.target) && chosen.length) { add.push(newRowObj(cr.target, Object.fromEntries(chosen.map((it) => [it.k, { v: it.nu }])), (k, x) => x.v)); pairs.push([cr.src.orig, cr.target]); } }
+    else if (polyOf(cr.target) && chosen.length) { add.push(newRowObj(cr.target, Object.fromEntries(chosen.map((it) => [it.k, { v: it.nu }])), (k, x) => x.v, cr.src.total)); pairs.push([cr.src.orig, cr.target]); } }
   const have = new Set((LK.existing.aliasRows || []).map((a) => (a.a_FieldKey || "") + "|" + norm(a.AliasText)));
   const aliasAdd = aliasesFor(pairs).filter((a) => !have.has(a.a_FieldKey + "|" + norm(a.AliasText)));
   return { objectId: LK.existing.objectId, set, fieldRows: { update, add }, aliasRows: { add: aliasAdd }, appendNote: "Updated from scanned packet " + (S.sys.SourceFileName || "") + ", " + new Date().toISOString().slice(0, 10) + "." };
@@ -461,13 +508,13 @@ let baseKind = "topo"; try { const k = localStorage.getItem("wccdBase"); if (k &
 let mapCb = null, MAPEL = null;
 const toLonLat = (g) => { if (!g || !g.rings) return null; const wk = (g.spatialReference && (g.spatialReference.latestWkid || g.spatialReference.wkid)) || 4326; const merc = wk === 3857 || wk === 102100 || wk === 102113;
   return g.rings.map((ring) => ring.map(([x, y]) => (merc ? [x / 6378137 * 180 / Math.PI, (2 * Math.atan(Math.exp(y / 6378137)) - Math.PI / 2) * 180 / Math.PI] : [x, y]))); };
-const STY = { cur: { line: "#E8742E", fill: [232, 116, 46, 0.35], w: 3 }, used: { line: "#5CC88A", fill: [27, 138, 90, 0.3], w: 2 }, free: { line: "#FFFFFF", fill: [255, 255, 255, 0.08], w: 2 }, unnamed: { line: "#B4B2A9", fill: [180, 178, 169, 0.05], w: 1.5 } };
+const STY = { cur: { line: "#FFFFFF", fill: [255, 180, 90, 0.55], w: 4.5, label: "bold" }, used: { line: "#FFB45A", fill: [255, 180, 90, 0.45], w: 1.5, label: "normal" }, free: { line: "#9CA5B2", fill: [0, 0, 0, 0], w: 1, label: "normal" }, unnamed: { line: "#9CA5B2", fill: [0, 0, 0, 0], w: 1, label: "" } };
 async function esriReady(ms) { const t0 = Date.now(); while (!(window.$arcgis && window.$arcgis.import)) { if (Date.now() - t0 > ms) return false; await new Promise((r) => setTimeout(r, 100)); } return true; }
 function openMap(current, used, title, onPick) {
   const shaped = polys().filter((p) => p.geometry && p.geometry.rings); const unnamed = ((LK && LK.farm && LK.farm.unnamed) || []).filter((p) => p.geometry && p.geometry.rings);
   if (!shaped.length) { alertLine("The Dashboard did not send the field shapes, so the map can't be drawn. Use the list instead."); return; }
   mapCb = onPick; $("mapTitle").textContent = title; $("mapov").hidden = false; $("map").innerHTML = '<p class="note" style="padding:12px">Loading the map …</p>';
-  $("mapLegend").innerHTML = '<span><i style="background:#E8742E"></i>current choice</span><span><i style="background:#1B8A5A"></i>chosen for another field</span><span><i style="background:#fff"></i>available, click to choose</span><span><i style="border:1px dashed #B4B2A9"></i>unnamed, can\'t be chosen</span><span>Farm ' + esc(farmId()) + "</span>";
+  $("mapLegend").innerHTML = '<span><i style="background:#FFB45A;outline:3px solid #fff;outline-offset:-3px"></i>this field (selected)</span><span><i style="background:#FFB45A"></i>already in this application</span><span><i style="border:1px solid #9CA5B2"></i>other fields of the farm, click to choose</span><span><i style="border:1px dashed #9CA5B2"></i>unnamed, can\'t be chosen</span><span>Farm ' + esc(farmId()) + "</span>";
   const kind = (p) => (p.FieldID === current ? "cur" : used.has(p.FieldID) ? "used" : "free");
   esriReady(6000).then((ok) => ok ? drawEsri(shaped, unnamed, kind).catch((e) => { console.warn("Esri map", e); drawOutline(shaped, unnamed, kind, true); }) : drawOutline(shaped, unnamed, kind, false));
 }
@@ -476,7 +523,7 @@ async function drawEsri(shaped, unnamed, kind) {
   const layer = new GraphicsLayer(), labels = new GraphicsLayer(), gs = [];
   const add = (p, k, pick) => { const poly = Polygon.fromJSON({ rings: p.geometry.rings, spatialReference: p.geometry.spatialReference || { wkid: 4326 } }); const s = STY[k];
     const g = new Graphic({ geometry: poly, attributes: { FieldID: pick ? p.FieldID : null }, symbol: { type: "simple-fill", color: s.fill, outline: { color: s.line, width: s.w, style: k === "unnamed" ? "dash" : "solid" } } }); layer.add(g); gs.push(g);
-    if (pick) labels.add(new Graphic({ geometry: poly.centroid || poly.extent.center, symbol: { type: "text", text: sufOf(p.FieldID), color: "#ffffff", haloColor: "#0B0E13", haloSize: 1.5, font: { size: 11, weight: "bold" } } })); };
+    if (pick) labels.add(new Graphic({ geometry: poly.centroid || poly.extent.center, symbol: { type: "text", text: sufOf(p.FieldID), color: "#ffffff", haloColor: "#0B0E13", haloSize: 1.5, font: { size: k === "cur" ? 13 : 11, weight: s.label === "bold" ? "bold" : "normal" } } })); };
   for (const p of unnamed) add(p, "unnamed", false);
   for (const p of shaped) add(p, kind(p), true);
   const host = $("map"); host.innerHTML = "";
@@ -485,6 +532,9 @@ async function drawEsri(shaped, unnamed, kind) {
   const drawSw = () => { box.innerHTML = [["topo", "Topo"], ["aerial", "Aerial"]].map(([k, t]) => '<button type="button" data-base="' + k + '" aria-pressed="' + (k === baseKind) + '">' + t + "</button>").join(""); };
   box.addEventListener("click", (e) => { const b = e.target.closest("[data-base]"); if (!b || b.dataset.base === baseKind) return; baseKind = b.dataset.base; try { localStorage.setItem("wccdBase", baseKind); } catch (err) { /* ignore */ } try { el.map.basemap = BASES[baseKind]; } catch (err) { console.warn("basemap switch", err); } drawSw(); });
   drawSw(); host.appendChild(box);
+  const zw = document.createElement("arcgis-zoom"); zw.setAttribute("slot", "top-left"); el.appendChild(zw);
+  const nav = document.createElement("div"); nav.className = "mapnav"; nav.style.top = "auto"; nav.style.bottom = "28px"; nav.innerHTML = '<button type="button" class="txt" data-fitmap="1" title="Show all of the farm\'s fields">Fit fields</button>'; host.appendChild(nav);
+  nav.addEventListener("click", () => { try { el.goTo(gs); } catch (e) { /* not ready */ } });
   el.addEventListener("arcgisViewClick", async (e) => { try { const r = await (el.view ? el.view.hitTest(e.detail) : el.hitTest(e.detail)); const hit = (r.results || []).find((x) => x.graphic && x.graphic.attributes && x.graphic.attributes.FieldID);
     if (hit) { const cb = mapCb; closeMap(); if (cb) cb(hit.graphic.attributes.FieldID); } } catch (err) { console.warn("map click", err); } });
   try { await el.viewOnReady(); await el.goTo(gs); } catch (e) { /* view not ready yet */ }
@@ -501,58 +551,83 @@ function drawOutline(shaped, unnamed, kind, failed) {
   const order = all.filter((a) => a.k === "unnamed").concat(all.filter((a) => a.k !== "unnamed"));
   let svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Fields of farm ' + esc(farmId()) + '">';
   for (const a of order) { const s = STY[a.k]; const d = a.rings.map((r) => "M" + r.map((q) => P(q).map((v) => v.toFixed(1)).join(",")).join("L") + "Z").join("");
-    svg += '<path d="' + d + '" fill="' + rgba(s.fill) + '" stroke="' + s.line + '" stroke-width="' + s.w + '"' + (a.k === "unnamed" ? ' stroke-dasharray="6 4"' : ' class="fp" data-fid="' + esc(a.p.FieldID) + '"') + "><title>" + esc(a.k === "unnamed" ? "Unnamed field" + (hasV(a.p.acres) ? " · " + a.p.acres + " ac" : "") : sufOf(a.p.FieldID) + (hasV(a.p.acres) ? " · " + a.p.acres + " ac" : "")) + "</title></path>"; }
+    svg += '<path d="' + d + '" fill="' + rgba(s.fill) + '" stroke="' + s.line + '" stroke-width="' + s.w + '"' + (a.k === "unnamed" ? ' stroke-dasharray="5 4"' : ' class="fp" data-fid="' + esc(a.p.FieldID) + '"') + "><title>" + esc(a.k === "unnamed" ? "Unnamed field" + (hasV(a.p.acres) ? " · " + a.p.acres + " ac" : "") : sufOf(a.p.FieldID) + (hasV(a.p.acres) ? " · " + a.p.acres + " ac" : "")) + "</title></path>"; }
   for (const a of order) { if (a.k === "unnamed") continue; const r = a.rings[0].map(P); const cx = r.reduce((s, q) => s + q[0], 0) / r.length, cy = r.reduce((s, q) => s + q[1], 0) / r.length;
-    svg += '<text x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="700" fill="#fff" stroke="#0B0E13" stroke-width="3" paint-order="stroke" pointer-events="none">' + esc(sufOf(a.p.FieldID)) + "</text>"; }
+    svg += '<text x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="' + (a.k === "cur" ? 800 : 500) + '" fill="#fff" stroke="#0B0E13" stroke-width="3" paint-order="stroke" pointer-events="none">' + esc(sufOf(a.p.FieldID)) + "</text>"; }
   svg += "</svg>";
-  $("map").innerHTML = svg + '<span class="mapnote">' + (failed ? "The basemap could not load; showing field outlines only." : "Basemap not available here; showing field outlines only.") + "</span>";
-  $("map").querySelector("svg").addEventListener("click", (e) => { const t = e.target.closest("[data-fid]"); if (!t) return; const cb = mapCb; closeMap(); if (cb) cb(t.dataset.fid); });
+  $("map").innerHTML = svg + '<span class="mapnote">' + (failed ? "The basemap could not load; showing field outlines only." : "Basemap not available here; showing field outlines only. Scroll to zoom, drag to move.") + "</span>";
+  $("map").insertAdjacentHTML("beforeend", '<div class="mapnav"><button type="button" data-zm="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-zm="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" class="txt" data-zm="fit" title="Show all of the farm\'s fields">Fit</button></div>');
+  const el = $("map").querySelector("svg"); const vb0 = { x: 0, y: 0, w: W, h: H }; let vb = { ...vb0 };
+  const apply = () => { el.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h); const fs = (16 * vb.w / W).toFixed(2), sw = (3 * vb.w / W).toFixed(2); el.querySelectorAll("text").forEach((t) => { t.setAttribute("font-size", fs); t.setAttribute("stroke-width", sw); }); };
+  const toSvg = (cx, cy) => { const r = el.getBoundingClientRect(); const s = Math.max(vb.w / r.width, vb.h / r.height); const ox2 = (r.width * s - vb.w) / 2, oy2 = (r.height * s - vb.h) / 2; return [vb.x - ox2 + (cx - r.left) * s, vb.y - oy2 + (cy - r.top) * s, s]; };
+  const zoom = (f, cx, cy) => { const r = el.getBoundingClientRect(); if (cx === undefined) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; } const [px, py] = toSvg(cx, cy);
+    const nw = Math.min(vb0.w * 1.5, Math.max(vb0.w / 40, vb.w / f)); const k = nw / vb.w; vb = { x: px - (px - vb.x) * k, y: py - (py - vb.y) * k, w: nw, h: vb.h * k }; apply(); };
+  $("map").querySelector(".mapnav").addEventListener("click", (e) => { const b = e.target.closest("[data-zm]"); if (!b) return; if (b.dataset.zm === "fit") { vb = { ...vb0 }; apply(); } else zoom(b.dataset.zm === "in" ? 1.5 : 1 / 1.5); });
+  el.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive: false });
+  let drag = null, moved = false;
+  el.addEventListener("pointerdown", (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y }; moved = false; });
+  el.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!moved && Math.hypot(dx, dy) < 4) return;
+    if (!moved) { moved = true; el.classList.add("dragging"); try { el.setPointerCapture(e.pointerId); } catch (_) {} } const s = toSvg(0, 0)[2]; vb.x = drag.vx - dx * s; vb.y = drag.vy - dy * s; apply(); });
+  const end = () => { drag = null; el.classList.remove("dragging"); }; el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("click", (e) => { if (moved) { moved = false; return; } const t = e.target.closest("[data-fid]"); if (!t) return; const cb = mapCb; closeMap(); if (cb) cb(t.dataset.fid); });
+  apply();
 }
 function closeMap() { $("mapov").hidden = true; if (MAPEL) { try { MAPEL.destroy && MAPEL.destroy(); } catch (e) { /* ignore */ } MAPEL = null; } $("map").innerHTML = ""; }
 function alertLine(t) { const m = $("msg"); if (m) { m.textContent = t; m.className = "err"; } }
 
 /* ---------- saving ---------- */
 async function doSave(kind) {
-  const btn = $(kind); const msg = $("msg"); btn.disabled = true; msg.textContent = "Saving …"; msg.className = "note";
+  const btn = $(kind); const msg = $("msg"); if (kind === "update" && $("keepScan") && $("keepScan").checked) openScanWindow(); btn.disabled = true; msg.textContent = kind === "update" ? "Sending …" : "Saving …"; msg.className = "note";
   try {
-    const r = kind === "create" ? await ask("si.create", payloadNew(), ["si.saved", "si.error"], 120000) : await ask("si.update", payloadUpdate(), ["si.saved", "si.error"], 120000);
+    const r = kind === "create" ? await ask("si.create", payloadNew(), ["si.saved", "si.error"], 120000) : await ask("si.update", payloadUpdate(), ["si.handed", "si.saved", "si.error"], 120000);
     if (r.type === "si.error") { msg.textContent = r.message || "The Dashboard could not save."; msg.className = "err"; btn.disabled = false; if (kind === "create" && r.field) { STEP = r.row !== undefined ? 1 : 0; screenNew(); $("msg").textContent = r.message; $("msg").className = "err"; } return; }
     dirty = false; screenDone(kind, r);
   } catch (e) { msg.textContent = e.message; msg.className = "err"; btn.disabled = false; }
 }
 function screenDone(kind, r) {
   setSteps(null);
-  $("main").innerHTML = '<div class="card" style="max-width:640px;margin:0 auto"><h2 style="font-size:17px;margin:0 0 6px">' + (kind === "create" ? "Application created" : "Record updated") + "</h2><p>" + esc(r.aepId || "") + " is saved.</p><p class=\"note\">Next: open the application's Files tab and attach the scanned PDF under the application packet group.</p></div>";
+  const handed = r.type === "si.handed";
+  const left = Array.isArray(r.left) ? r.left : [];
+  $("main").innerHTML = '<div class="card" style="max-width:640px;margin:0 auto"><h2 style="font-size:17px;margin:0 0 6px">' + (handed ? "Sent to the editing forms" : kind === "create" ? "Application created" : "Record updated") + "</h2>" +
+    (handed ? "<p>" + esc(r.aepId || "") + ": the Dashboard is opening its editing forms with your chosen values filled in" + (hasV(r.steps) ? " (" + esc(r.steps) + " step" + (r.steps == 1 ? "" : "s") + ")" : "") + ". Nothing is saved until you press Review and save in each form.</p>" : "<p>" + esc(r.aepId || "") + " is saved.</p>") +
+    (left.length ? '<p class="note">Left out by the Dashboard: ' + esc(left.map((x) => (typeof x === "string" ? x : (x.field || x.key || "") + (x.why ? " (" + x.why + ")" : ""))).join(", ")) + "</p>" : "") +
+    (hasV(r.note) ? '<div class="warnbox">' + esc(r.note) + "</div>" : "") +
+    "<p class=\"note\">Then: open the application's Files page and attach the scanned PDF under the group Application.</p></div>";
   setBar('<span></span><span><button class="pri" id="closeDone">Close</button></span>');
 }
 
 /* ================= events ================= */
+function isCalcObj(sc, k) { return isCalc(sc === "p" ? "p" : "r", k); }
 function valObj(sc, k) { return sc === "p" ? (S.parent[k] || (S.parent[k] = { scan: null, v: null, chk: false })) : S.rows[+sc.slice(1)].vals[k]; }
-function setVal(sc, k, v) { const o = valObj(sc, k); o.v = hasV(v) ? v : null; if (sc === "p" && k === "FarmID" && hasV(o.v)) o.v = normFarm(o.v); dirty = true; }
+function setVal(sc, k, v) { if (isCalcObj(sc, k)) return; const o = valObj(sc, k); o.v = hasV(v) ? v : null; if (sc === "p" && k === "FarmID" && hasV(o.v)) o.v = normFarm(o.v); dirty = true; }
 async function farmChanged() { await lookup(aepFrom()); if (MODE === "new") screenNew(); }
+let pendR = null;
+function soonRender() { clearTimeout(pendR); pendR = setTimeout(() => { pendR = null; const a = document.activeElement; if (a && a.matches && a.matches("input[type=text],input[type=number],input[type=date]")) return; rerender(); }, 350); }
 function rerender() { if (MODE === "new") screenNew(); else if (MODE === "update" || MODE === "compare") screenCompare(MODE === "update"); }
 document.addEventListener("click", (e) => {
+  if (pendR) { clearTimeout(pendR); pendR = null; setTimeout(() => { const a = document.activeElement; if (!(a && a.matches && a.matches("input[type=text],input[type=number],input[type=date]"))) rerender(); }, 0); }
   const t = e.target.closest("button,[data-page]"); if (!t) return;
   if (t.id === "closeBtn" || t.id === "closeDone") { if (inFrame) send("si.close", { dirty }); return; }
   if (t.id === "fsBtn") { const on = t.getAttribute("aria-pressed") !== "true"; t.setAttribute("aria-pressed", String(on)); t.textContent = on ? "Exit full screen" : "Full screen"; if (inFrame) send("si.fullscreen", { on }); return; }
   if (t.id === "mapClose") { closeMap(); return; }
+  if (t.dataset.scanwin) { openScanWindow(); return; }
   if (t.dataset.z && ZC) { ZC[{ in: "zin", out: "zout", fit: "fit" }[t.dataset.z]](); return; }
   if (t.dataset.page !== undefined) { goPage(+t.dataset.page); return; }
   if (t.dataset.go) { const g = t.dataset.go; if (g === "upload") return screenUpload(); STEP = 0; CMP = null; if (g === "new") return screenNew(); if (g === "update") return screenCompare(true); if (g === "compare") return screenCompare(false); }
   if (t.dataset.step !== undefined && MODE === "new") { STEP = +t.dataset.step; return screenNew(); }
   if (t.id === "back") { STEP = Math.max(0, STEP - 1); return screenNew(); }
-  if (t.id === "next") { STEP = Math.min(4, STEP + 1); return screenNew(); }
+  if (t.id === "next") { STEP = Math.min(3, STEP + 1); return screenNew(); }
   if (t.id === "create") return doSave("create");
   if (t.id === "update") return doSave("update");
   if (t.id === "toCheck") { CMP = null; return screenCheck(); }
   if (t.dataset.copy) { const o = valObj(t.dataset.scope, t.dataset.k); setVal(t.dataset.scope, t.dataset.k, o.scan); if (t.dataset.k === "FarmID") return farmChanged(); return screenNew(); }
   if (t.dataset.clear) { setVal(t.dataset.scope, t.dataset.k, null); return screenNew(); }
   if (t.dataset.gcopy || t.dataset.gclear) { const sc = t.dataset.gcopy || t.dataset.gclear, objs = scopeObjs(sc); const before = curVal(S.parent.FarmID);
-    for (const k of scopeKeys(sc)) { const o = objs[k]; if (!o) continue; if (t.dataset.gcopy) { if (hasV(o.scan)) o.v = k === "FarmID" ? normFarm(o.scan) : o.scan; } else o.v = null; }
+    for (const k of scopeKeys(sc)) { const o = objs[k]; if (!o || isCalcObj(sc[0] === "r" ? "r" : "p", k)) continue; if (t.dataset.gcopy) { if (hasV(o.scan)) o.v = k === "FarmID" ? normFarm(o.scan) : o.scan; } else o.v = null; }
     dirty = true; if (sc[0] === "p" && curVal(S.parent.FarmID) !== before) return farmChanged(); return screenNew(); }
   if (t.dataset.nextseq) { setVal("p", "AEPSequence", LK.nextSequence); return screenNew(); }
   if (t.dataset.map !== undefined) { const i = +t.dataset.map;
-    if (MODE === "new") { const used = new Set(S.rows.filter((r, j) => j !== i && r.FieldID).map((r) => r.FieldID)); openMap(S.rows[i].FieldID, used, "Choose the field for " + (S.rows[i].orig || ("the unplaced field" + (S.rows[i].labNames && S.rows[i].labNames.length ? " (lab " + S.rows[i].labNames.join(", ") + ")" : ""))), (id) => { S.rows[i].FieldID = id; dirty = true; screenNew(); }); }
+    if (MODE === "new") { const used = new Set(S.rows.filter((r, j) => j !== i && r.FieldID).map((r) => r.FieldID)); openMap(S.rows[i].FieldID, used, "Choose the field for " + (S.rows[i].orig || ("the unplaced field" + (S.rows[i].labNames && S.rows[i].labNames.length ? " (lab " + S.rows[i].labNames.join(", ") + ")" : ""))), (id) => { S.rows[i].FieldID = id; S.rows[i].total = null; dirty = true; screenNew(); }); }
     else { const cr = CMP.rows[i]; const used = new Set(CMP.rows.filter((r, j) => j !== i && r.target).map((r) => r.target)); openMap(cr.target, used, "Choose which field " + (cr.src.orig || ("the unplaced field" + (cr.src.labNames && cr.src.labNames.length ? " (lab " + cr.src.labNames.join(", ") + ")" : ""))) + " updates", (id) => { cr.target = id; cr.picks = null; screenCompare(true); }); }
     return; }
   if (t.dataset.cmp !== undefined) { const it = CMP.items[+t.dataset.cmp]; it.on = !it.on; return screenCompare(true); }
@@ -564,9 +639,11 @@ document.addEventListener("change", (e) => {
   const t = e.target;
   if (t.id === "onlyDiff") { CMP.onlyDiff = t.checked; return screenCompare(MODE === "update"); }
   if (t.dataset.target !== undefined) { const cr = CMP.rows[+t.dataset.target]; cr.target = t.value; cr.picks = null; return screenCompare(true); }
-  if (t.dataset.rowfid !== undefined) { S.rows[+t.dataset.rowfid].FieldID = t.value; dirty = true; return screenNew(); }
+  if (t.dataset.rowfid !== undefined) { const r = S.rows[+t.dataset.rowfid]; r.FieldID = t.value; r.total = null; dirty = true; return screenNew(); }
+  if (t.dataset.rowtot !== undefined) { const r = S.rows[+t.dataset.rowtot]; const v = num(t.value); const p = polyOf(r.FieldID); r.total = v !== null && !(p && v === p.acres) ? v : null; dirty = true; return soonRender(); }
   if (t.dataset.in) { const sc = t.dataset.scope, k = t.dataset.k; let v = t.value; if (t.type === "number") v = hasV(v) ? num(v) : null;
-    setVal(sc, k, v); if (k === "FiscalYear" || k === "AEPSequence") $("sub").textContent = aepFrom() || ""; if (sc === "p" && k === "FarmID") return farmChanged(); screenNew(); }
+    setVal(sc, k, v); if (k === "FiscalYear" || k === "AEPSequence") $("sub").textContent = aepFrom() || ""; if (sc === "p" && k === "FarmID") return farmChanged();
+    if (t.type === "radio" || t.tagName === "SELECT") return screenNew(); soonRender(); }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("mapov").hidden) closeMap(); });
 
@@ -578,6 +655,9 @@ async function start() {
   const ctx = await Promise.race([got, new Promise((r) => setTimeout(() => r(null), 15000))]);
   if (!ctx || !ctx.born || !ctx.born.parent) { $("main").innerHTML = '<div class="card" style="max-width:640px;margin:0 auto"><p class="err">The Dashboard did not send the field definitions, so the window cannot start. Close it and try again.</p></div>'; return; }
   const f = ctx.born; BORN = { file: f, P: Object.fromEntries(f.parent.map((d) => [d.field, d])), R: Object.fromEntries(f.FieldRows.map((d) => [d.field, d])) };
+  const low = (a) => (a || []).map((x) => String(x).toLowerCase());
+  CALC = { p: new Set(low(f.parent.filter((d) => d.born === "calculation").map((d) => d.field)).concat(low(ctx.calculated && ctx.calculated.parent))),
+           r: new Set(low(f.FieldRows.filter((d) => d.born === "calculation").map((d) => d.field)).concat(low(ctx.calculated && ctx.calculated.FieldRows))) };
   screenUpload();
 }
 start();
