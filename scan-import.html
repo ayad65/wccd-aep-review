@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scanned packet</title>
 <style>
+/* WIDTH: each screen sets document.body.dataset.w = "narrow" (upload, choices, done) or "wide" (review steps, comparison) so the Dashboard can size the overlay's width (handoff row 21). */
 /* VOICE: the Dashboard's own review desk; calm, exact, nothing decorative.
    IDEA: a reviewer's side-by-side: the scanned page on the left, the record on the right, values carried across by arrows.
    PICTURE: the scan itself; the farm's fields on an aerial map when choosing where data belongs.
-   COLOUR and TYPE: the Dashboard's dark navy with orange actions and its warm edit zone; system sans.
+   COLOUR and TYPE: the Dashboard's dark navy with calm gold filled buttons (#D2A24C, as the Dashboard from D9q; handoff row 19) and its warm edit zone; system sans.
    LAYOUT: header with steps, two columns (scan | values), sticky action bar. */
-:root{--bg:#0B0E13;--panel:#151A22;--line:#323B49;--ink:#F6F7F9;--dim:#9CA5B2;--acc:#E8742E;--acc2:#FFC043;--ez:#F7F3EE;--ezink:#1E1712;--ezline:#D9CEC2;--ezdim:#6B5D52;--ok:#1B8A5A;--okbg:#E3F1E8;--amb:#F0A202;--ambbg:#FFF1D6;--red:#C2410C;--redbg:#FDE7DD;--warn:#FF9C8A;--warnbg:#2A1A18}
+:root{--btn:#D2A24C;--btn2:#B38633;--btnink:#1E1005;--bg:#0B0E13;--panel:#151A22;--line:#323B49;--ink:#F6F7F9;--dim:#9CA5B2;--acc:#E8742E;--acc2:#FFC043;--ez:#F7F3EE;--ezink:#1E1712;--ezline:#D9CEC2;--ezdim:#6B5D52;--ok:#1B8A5A;--okbg:#E3F1E8;--amb:#F0A202;--ambbg:#FFF1D6;--red:#C2410C;--redbg:#FDE7DD;--warn:#FF9C8A;--warnbg:#2A1A18}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
 button,input,select{font:inherit;color:inherit}
 button{min-height:34px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--ezink);font-weight:600}
+button.pri{background:var(--btn);border-color:var(--btn2);color:var(--btnink);font-weight:600;box-shadow:none}
+button.pri:hover:not(:disabled){background:#DDB062}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -25,7 +27,7 @@ header h1{font-size:16px;margin:0;font-weight:600;margin-right:auto}
 header h1 small{color:var(--dim);font-weight:400;font-size:12px;margin-left:6px}
 .steps{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line)}
 .steps button{min-height:30px;font-size:12px;padding:3px 10px;color:var(--dim)}
-.steps button.on{background:var(--acc);border-color:var(--acc);color:var(--ezink);font-weight:600}
+.steps button.on{background:var(--btn);border-color:var(--btn2);color:var(--btnink);font-weight:600}
 .steps button.done{color:var(--acc2);border-color:var(--acc)}
 main{flex:1;overflow:auto;padding:12px 14px}
 .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px;align-items:start}
@@ -45,7 +47,7 @@ main{flex:1;overflow:auto;padding:12px 14px}
 .gh:first-child{margin-top:0}
 .gh .n{font-weight:400;color:var(--ezdim);margin-right:auto}
 .ez button{background:#fff;border-color:var(--ezline);color:var(--ezink)}
-.ez button.pri{background:var(--acc);border-color:var(--acc)}
+.ez button.pri{background:var(--btn);border-color:var(--btn2);color:var(--btnink)}
 .gh button{min-height:26px;padding:1px 8px;font-size:12px;font-weight:400}
 .colhead{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.25fr);gap:6px;font-size:11px;color:var(--ezdim);margin:2px 0}
 .ar{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.25fr);gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--ezline)}
@@ -53,7 +55,7 @@ main{flex:1;overflow:auto;padding:12px 14px}
 .sv{background:#fff;border:1px solid var(--ezline);border-radius:6px;padding:4px 7px;font-size:13px;display:flex;gap:6px;align-items:center;justify-content:space-between;min-height:32px}
 .sv.none{color:var(--ezdim);font-style:italic;background:transparent;border-style:dashed}
 .arw{min-height:30px;min-width:30px;padding:0;font-size:16px;line-height:1}
-.ez .arw.go{background:var(--acc);border-color:var(--acc);color:var(--ezink)}
+.ez .arw.go{background:var(--btn);border-color:var(--btn2);color:var(--btnink)}
 .arw.same{color:var(--ok);border:0;background:none;cursor:default;font-size:15px}
 .ez .arw.same{background:none}
 .fv{display:flex;gap:4px;align-items:center}
@@ -217,7 +219,7 @@ function setSteps(list) { const n = $("steps"); if (!list) { n.hidden = true; re
   n.innerHTML = list.map((s, i) => '<button data-step="' + i + '" class="' + (i === STEP ? "on" : i < STEP ? "done" : "") + '">' + (i + 1) + " " + esc(s) + "</button>").join(""); }
 function setBar(h) { $("bar").hidden = !h; $("bar").innerHTML = h || ""; }
 
-function screenUpload(msg) {
+function screenUpload(msg) { document.body.dataset.w = "narrow";
   MODE = ""; setSteps(null); $("sub").textContent = "";
   $("main").innerHTML = '<div class="card" style="max-width:720px;margin:0 auto"><div class="drop" id="drop"><p style="margin:0 0 6px;color:var(--ink)"><b>Choose a results file</b></p><p style="margin:0 0 12px">The .json file saved by “Scan intake” (named like scan-packet-farm0083-2026-11-25.json)</p><input type="file" id="pf" accept=".json,application/json"></div>' +
     (msg ? '<p class="err">' + esc(msg) + "</p>" : "") + '<p class="note">Nothing is saved until you press Create or Update at the end. The scanned application inside the file is for viewing only; attach the PDF on the application\'s Files page (group Application) afterwards.</p></div>';
@@ -239,7 +241,7 @@ async function lookup(aep) {
   try { const r = await ask("si.lookup", { aepId: aep, farmId: farmId() }, ["si.lookup.result", "si.error"]); if (r.type === "si.error") throw new Error(r.message); LK = r; }
   catch (e) { LK = { existing: null, farm: { farmId: farmId(), found: false, polygons: [] }, nextSequence: null, failed: e.message }; }
 }
-function screenCheck() {
+function screenCheck() { document.body.dataset.w = "narrow";
   setSteps(null); const ex = LK.existing, fl = S.flags;
   const vals = Object.values(S.parent).concat(...S.rows.map((r) => Object.values(r.vals)));
   const nIn = vals.filter((o) => hasV(o.v)).length, nWait = vals.filter((o) => !hasV(o.v) && hasV(o.scan)).length;
@@ -343,7 +345,7 @@ let usedKeys = new Set(); const otherKeys = () => Object.keys(S.parent).filter((
 
 /* ---------- screen 2: new application review ---------- */
 const NEW_STEPS = ["Application", "Fields", "Lab Data", "Review"];
-function screenNew() {
+function screenNew() { document.body.dataset.w = "wide";
   MODE = "new"; setSteps(NEW_STEPS); let right = "";
   if (STEP === 0) {
     usedKeys = new Set();
@@ -464,7 +466,7 @@ function cmpLine(label, old, nu, diff, on, kept, data, writeable, page, d) {
   const mid = kept ? "<span></span>" : !diff ? '<span class="arw same" title="Same">=</span>' : writeable ? (on ? '<button class="arw" ' + data + ' title="Undo" aria-label="Undo">↺</button>' : '<button class="arw go" ' + data + ' title="Copy into the record" aria-label="Copy into the record">←</button>') : '<span class="arw same" style="color:#B4531A">≠</span>';
   return "<span>" + esc(label) + (page ? ' <button class="pg" data-page="' + (page - 1) + '">p' + page + "</button>" : "") + "</span>" + recCell + mid + (kept ? '<span class="kept">blank in the scan · kept</span>' : "<span>" + esc(showVal(d, nu)) + "</span>");
 }
-function screenCompare(writeable) {
+function screenCompare(writeable) { document.body.dataset.w = "wide";
   MODE = writeable ? "update" : "compare"; setSteps(null); if (!CMP) buildCompare();
   const ex = LK.existing, od = CMP.onlyDiff;
   let h = '<div class="gh"><span>' + (writeable ? "Update " : "Compare with ") + esc(ex.aepId) + '</span><span class="n">' + esc(ex.applicant || "") + " · stage " + esc(ex.stage || "?") + '</span><label class="note"><input type="checkbox" id="onlyDiff"' + (od ? " checked" : "") + "> Show only differences</label></div>" +
@@ -584,7 +586,7 @@ async function doSave(kind) {
     dirty = false; screenDone(kind, r);
   } catch (e) { msg.textContent = e.message; msg.className = "err"; btn.disabled = false; }
 }
-function screenDone(kind, r) {
+function screenDone(kind, r) { document.body.dataset.w = "narrow";
   setSteps(null);
   const handed = r.type === "si.handed";
   const left = Array.isArray(r.left) ? r.left : [];
