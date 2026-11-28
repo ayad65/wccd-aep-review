@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
   <script type="module" src="https://js.arcgis.com/5.2/"></script>
   <style>
-:root{--bg:#0B0E13;--panel:#151A22;--panel2:#1F2630;--line:#323B49;--line2:#4A5566;--ink:#F6F7F9;--dim:#9CA5B2;--acc:#FFC043;--acc2:#FF8A1F;--warn:#FF9C8A;--warnbg:#2A1A18;--red:#FF5A3C;
+:root{--btn:#D2A24C;--btn2:#B38633;--bg:#0B0E13;--panel:#151A22;--panel2:#1F2630;--line:#323B49;--line2:#4A5566;--ink:#F6F7F9;--dim:#9CA5B2;--acc:#FFC043;--acc2:#FF8A1F;--warn:#FF9C8A;--warnbg:#2A1A18;--red:#FF5A3C;
   --s1:#E4572E;--s2:#F0A202;--s3:#9BC53D;--s4:#1B8A5A;--s5:#0B7C8A;--s6:#2A4FA8}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Public Sans","Segoe UI",system-ui,sans-serif}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
@@ -31,12 +31,12 @@ main{padding:14px 18px 40px;min-width:0}
 .homeg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px}.mapc{position:relative;background:#06090C;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:min(62vh,640px);min-height:380px}
 #homeMap{position:absolute;inset:0}#homeMap arcgis-map{display:block;width:100%;height:100%}
 .mleg{position:absolute;left:10px;bottom:22px;display:flex;gap:10px;flex-wrap:wrap;background:rgba(11,15,18,.82);padding:6px 10px;border-radius:9px;font-size:11.5px;z-index:2;max-width:calc(100% - 20px)}.mleg span{display:flex;gap:5px;align-items:center}.mleg .n{width:18px;height:18px;font-size:10px}
-.msw{position:absolute;right:10px;top:10px;display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--bg);z-index:2}.msw button{padding:5px 11px;font-size:12px;font-weight:600;color:var(--dim);background:none;border:0}.msw button[aria-pressed=true]{background:var(--acc);color:#1E1005}
+.msw{position:absolute;right:10px;top:10px;display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--bg);z-index:2}.msw button{padding:5px 11px;font-size:12px;font-weight:600;color:var(--dim);background:none;border:0}.msw button[aria-pressed=true]{background:var(--btn);color:#1E1005}
 .mnote{position:absolute;left:10px;top:10px;background:rgba(11,15,18,.82);padding:5px 10px;border-radius:9px;font-size:11.5px;color:var(--dim);z-index:2;max-width:60%}
 .hside{display:flex;flex-direction:column;gap:12px;min-height:0}.needc{overflow:auto;max-height:min(46vh,480px)}
 .need{display:grid;grid-template-columns:26px 1fr;gap:0 8px;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}.need .n{grid-row:1/3;align-self:center;width:22px;height:22px;font-size:12px}.need b{color:#fff}.need em{grid-column:2;font-style:normal;color:var(--warn);font-size:12px}.need:hover b{color:var(--acc)}
 .none{color:var(--dim);font-size:12.5px;padding:6px 0}
-.bt{display:block;border:1px solid var(--line2);border-radius:18px;padding:8px 12px;text-align:center;font-weight:600;font-size:13px;margin-top:6px;background:none;width:100%}.bt.pri{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#1E1005;border:0}
+.bt{display:block;border:1px solid var(--line2);border-radius:18px;padding:8px 12px;text-align:center;font-weight:600;font-size:13px;margin-top:6px;background:none;width:100%}.bt.pri{background:var(--btn);color:#1E1005;border:0}
 .stripc{margin-top:12px;background:none;border-color:#1E2830}.stripc h2{color:#C9D2DA}.hint{transition:opacity .8s}.hint.gone{opacity:0}
 .strip{position:relative;height:138px;margin:2px 24px 0}.band{position:absolute;left:0;right:0;bottom:26px;height:12px;border-radius:6px;background:linear-gradient(90deg,#7A4A22,#FFB45A 55%,#FFE9B8);opacity:.8}
 .strip>span{position:absolute;bottom:4px;transform:translateX(-50%);font-size:11px;color:var(--dim)}
@@ -103,9 +103,9 @@ main{padding:14px 18px 40px;min-width:0}
 /* New application: the five steps */
 #newapp{max-width:1280px}.nsteps{display:flex;gap:6px;margin-bottom:8px}.nsteps button{flex:1;display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:9px;background:var(--panel);border:1px solid var(--line);color:var(--dim);font-weight:600;font-size:13px;text-align:left}
 .nsteps button i{font-style:normal;display:inline-flex;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;align-items:center;justify-content:center;font-size:12px;flex:none}
-.nsteps button.done{color:#C6E58A;border-color:#3D5A2A}.nsteps button.now{background:var(--acc);color:#1E1005;border-color:var(--acc)}.nsteps button:disabled{opacity:.45;cursor:not-allowed}
+.nsteps button.done{color:#C6E58A;border-color:#3D5A2A}.nsteps button.now{background:var(--btn);color:#1E1005;border-color:var(--btn)}.nsteps button:disabled{opacity:.45;cursor:not-allowed}
 .nsub{font-size:12.5px;color:var(--dim);margin:0 2px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nsub button{border:1px solid var(--line2);border-radius:14px;padding:4px 12px;background:none;font-size:12px;font-weight:600;color:var(--ink)}.nsub button.on{background:rgba(255,180,90,.18);border-color:var(--acc);color:var(--acc)}.nsub button:disabled{opacity:.45;cursor:not-allowed}
-.nnav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.nnav button{border:1px solid var(--line2);border-radius:16px;padding:6px 14px;background:none;font-weight:600;font-size:13px}.nnav button.go{margin-left:auto;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#1E1005;border:0}.nnav button:disabled{opacity:.45;cursor:not-allowed}
+.nnav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.nnav button{border:1px solid var(--line2);border-radius:16px;padding:6px 14px;background:none;font-weight:600;font-size:13px}.nnav button.go{margin-left:auto;background:var(--btn);color:#1E1005;border:0}.nnav button:disabled{opacity:.45;cursor:not-allowed}
 #newapp .edzone{background:#F7F3EE;border-radius:12px;padding:12px 14px}
 #newapp #naPane .stabs[data-stkey="new"]>.stnav{display:none}#newapp #naPane .stabs[data-stkey="new"]>.stbody{border-radius:12px}
 #newapp[data-step="2"] #naMap,#newapp[data-step="2"] #naMapNote,#newapp[data-step="2"] .namleg,#newapp[data-step="2"] #naAddRow,#newapp[data-step="2"] .ecard[data-st="Fields"] .ebody>.small:first-child{display:none !important}
@@ -116,7 +116,7 @@ main{padding:14px 18px 40px;min-width:0}
 /* bars that stay at the bottom of the window while the page scrolls */
 .stickybar{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:12px 12px 0 0;background:#1B242C;border:1px solid var(--line2);border-bottom:0;box-shadow:0 -8px 22px rgba(0,0,0,.55)}
 .stickybar .nfs{flex:1;font-size:13px;color:var(--ink)}.stickybar .nfs em{font-style:normal;color:var(--warn);margin-left:8px;font-size:12.5px}
-.stickybar button{border:1px solid var(--line2);border-radius:18px;padding:8px 16px;background:none;font-weight:700;font-size:13.5px;color:var(--ink)}.stickybar button.go{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#1E1005;border:0}.stickybar button:disabled{opacity:.45;cursor:not-allowed}
+.stickybar button{border:1px solid var(--line2);border-radius:18px;padding:8px 16px;background:none;font-weight:700;font-size:13.5px;color:var(--ink)}.stickybar button.go{background:var(--btn);color:#1E1005;border:0}.stickybar button:disabled{opacity:.45;cursor:not-allowed}
 #newapp #naReviewBtn{display:none}
 
 /* ---- Home: the Sunrise landing page ---- */
@@ -190,7 +190,7 @@ main{padding:14px 18px 40px;min-width:0}
 /* the Stages bar: see-through enough to show the map under it (Yasser, 19 Nov) */
 #board.board{background:rgba(11,14,19,.26);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}#board .bcol{background:rgba(21,26,34,.4)}#board .bcol>h3,#board .bcol>header{text-shadow:0 1px 3px rgba(0,0,0,.8)}#board .bc{background:rgba(31,38,48,.84)}#board .bc.need2{background:rgba(52,28,24,.86)}
 /* ---- Explore and Reports ---- */
-.pills{display:flex;gap:4px;margin-left:6px}.pills a{padding:5px 13px;border-radius:15px;border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--dim)}.pills a.on{background:var(--acc);color:#1E1005;border-color:var(--acc)}.pills a:hover{color:var(--ink)}.pills a.on:hover{color:#1E1005}
+.pills{display:flex;gap:4px;margin-left:6px}.pills a{padding:5px 13px;border-radius:15px;border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--dim)}.pills a.on{background:var(--btn);color:#1E1005;border-color:var(--btn)}.pills a:hover{color:var(--ink)}.pills a.on:hover{color:#1E1005}
 .homeg.x{grid-template-columns:minmax(0,1fr) 300px}.mapc.xm{height:clamp(440px,calc(100vh - 170px),900px)}
 .tg{display:flex;align-items:center;gap:7px;padding:6px 0;font-size:13px;border-top:1px solid var(--line);cursor:pointer}.tg span{color:var(--dim);font-size:12px}.tg input{margin-left:auto;width:17px;height:17px;accent-color:var(--acc2)}.tg .n{width:19px;height:19px;font-size:11px}
 .xcard{font-size:12.5px}.xcard strong{display:block;font-size:15px;color:#fff}.xcard small{display:block;color:var(--dim);margin-bottom:5px}.xcard span{display:flex;gap:6px;align-items:center;padding:1px 0;color:#DDE3E8}.xcard .n{width:17px;height:17px;font-size:10px}.xcard em{display:block;font-style:normal;color:var(--warn);margin-top:4px}
@@ -208,7 +208,7 @@ main{padding:14px 18px 40px;min-width:0}
 .rw{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}.repsel{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px;font:inherit}
 .repdocs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.repdoc{display:grid;grid-template-columns:96px 1fr;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.repdoc.off{opacity:.6}
 .repdoc .wp{width:96px;height:124px;background:#fff;color:#1E1712;border-radius:3px;padding:9px;font-size:7px;overflow:hidden}.repdoc .wp b{display:block;font-size:7.5px;line-height:1.2}.repdoc .wp hr{border:0;border-top:1px solid #1E1712;margin:4px 0}.repdoc .wp .l{height:4px;background:#DDD6CE;border-radius:2px;margin-bottom:5px}.repdoc .wp .l.s{width:62%}
-.repdoc>div:last-child b{display:block;font:700 19px "Barlow Semi Condensed",sans-serif}.repdoc>div:last-child span{display:block;font-size:12.5px;color:var(--dim);margin:3px 0 10px}.repdoc .pbtn{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#1E1005}
+.repdoc>div:last-child b{display:block;font:700 19px "Barlow Semi Condensed",sans-serif}.repdoc>div:last-child span{display:block;font-size:12.5px;color:var(--dim);margin:3px 0 10px}.repdoc .pbtn{background:var(--btn);color:#1E1005}
 @media (max-width:1000px){.homeg.x,.rw,.repdocs,.g3,.g3.four{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.mk2.on2 b{animation:none}.mk2 b{transition:none}}
 
@@ -253,8 +253,8 @@ main{padding:14px 18px 40px;min-width:0}
 .helpb{display:grid;gap:12px;max-width:860px}.helpb p{margin:6px 0;font-size:14px;line-height:1.55;color:#DDE3E8}.helpb h2{font-size:17px}.helpb a{color:var(--acc)}
 @media (max-width:900px){.ckg,.helpg{grid-template-columns:1fr}.helpnav{position:static}}
 @media print{.rail,.util,.helpnav,#helpPrint,.foot,#helpBk{display:none!important}body,.app,main{background:#fff!important;color:#000!important}.helpg{display:block}.helpb .cx{background:#fff!important;border:0!important;color:#000;break-inside:avoid;padding:0 0 8px}.helpb p,.helpb h2,.top h1{color:#000!important}}
-.edzone.ed .pane.docs .dfile .btn,.edzone.ed .pane.docs .dgh .btn{color:#2A1F14;background:#fff;border:1px solid #BDB2A4;border-radius:16px;padding:5px 14px;font-weight:600}.edzone.ed .pane.docs .dgh .btn.add{background:linear-gradient(180deg,#FFC043,#FF8A1F);border-color:#E07A12;color:#1E1005}.edzone.ed .pane.docs .dfile .btn.del{background:#C8401A;border-color:#C8401A;color:#fff}.edzone.ed .pane.docs .btn:hover{filter:brightness(1.06)}
-.edzone.ed .bkcard .btn{color:#1E1005;background:linear-gradient(180deg,#FFC043,#FF8A1F);border:1px solid #E07A12;border-radius:18px;padding:8px 18px;font-weight:700}.edzone.ed .bkcard .btn:disabled{opacity:.55}
+.edzone.ed .pane.docs .dfile .btn,.edzone.ed .pane.docs .dgh .btn{color:#2A1F14;background:#fff;border:1px solid #BDB2A4;border-radius:16px;padding:5px 14px;font-weight:600}.edzone.ed .pane.docs .dgh .btn.add{background:var(--btn);border-color:var(--btn2);color:#1E1005}.edzone.ed .pane.docs .dfile .btn.del{background:#C8401A;border-color:#C8401A;color:#fff}.edzone.ed .pane.docs .btn:hover{filter:brightness(1.06)}
+.edzone.ed .bkcard .btn{color:#1E1005;background:var(--btn);border:1px solid var(--btn2);border-radius:18px;padding:8px 18px;font-weight:700}.edzone.ed .bkcard .btn:disabled{opacity:.55}
 /* ---- D8b: Help page (pattern of the Watershed Monitoring app) ---- */
 .dh-q{width:100%;max-width:900px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:0 14px;font:inherit;margin-bottom:14px}.dh-q:focus{outline:2px solid var(--acc);outline-offset:1px}
 .dh-grid{display:grid;grid-template-columns:270px minmax(0,1fr) 300px;gap:14px;align-items:start}
@@ -264,7 +264,7 @@ main{padding:14px 18px 40px;min-width:0}
 .dh-step{display:flex;gap:12px;margin:13px 0}.dh-step>i{flex:none;width:27px;height:27px;border-radius:50%;background:#2A1F14;color:#fff;display:grid;place-items:center;font:700 12px "Public Sans",sans-serif;font-style:normal}.dh-step b{font-size:14px}.dh-step>div>div{font-size:13px;color:#5E5245;line-height:1.5;margin-top:2px}.dh-step>div>div b{font-size:inherit;color:#2A1F14}
 .dh-tip{margin-top:14px;padding:10px 13px;border-radius:10px;background:#F0E6D4;font-size:12.5px;line-height:1.55}
 .dh-tbl{border-collapse:collapse;width:100%;margin-top:12px;font-size:12.5px}.dh-tbl th,.dh-tbl td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #DDD2C2}.dh-tbl tr:first-child th{color:#6A5B4B;font-weight:600}
-.dh-nav{display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap}.dh-nav .btnp{padding:9px 16px;border-radius:999px;background:linear-gradient(180deg,#FFC043,#FF8A1F);color:#1E1005;font-weight:700;font-size:13px}.dh-nav .next{font-size:12.5px;color:#6A5B4B}
+.dh-nav{display:flex;gap:14px;align-items:center;margin-top:18px;flex-wrap:wrap}.dh-nav .btnp{padding:9px 16px;border-radius:999px;background:var(--btn);color:#1E1005;font-weight:700;font-size:13px}.dh-nav .next{font-size:12.5px;color:#6A5B4B}
 .dh-side{display:grid;gap:14px;font-size:12.5px}.dh-side b{color:#fff}.dh-side dl{margin:6px 0 0}.dh-side dt{color:#fff;font-weight:600;margin-top:7px}.dh-side dd{margin:0;color:var(--dim);line-height:1.5}.dh-side p{color:var(--dim);margin:6px 0 0;line-height:1.5}
 @media (max-width:1100px){.dh-grid{grid-template-columns:1fr}}
 /* ---- D9a ---- */
@@ -380,7 +380,7 @@ tr[data-fk]{cursor:pointer}.fgrid tr[data-fk].fsel>td{background:#FFE9C4;box-sha
 .fsel{margin:4px 0 10px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line);min-height:20px}.fpop h4 small{font-weight:500;margin-left:6px}
 
 /* ---- D9k: scanned-packet import (the window itself is scan-import.html) ---- */
-.sibtn{margin-left:auto;border:1.5px solid var(--acc);border-radius:18px;padding:6px 16px;font-weight:700;font-size:13.5px;color:#1E1712;background:linear-gradient(90deg,#FFC043,#FF8A1F);cursor:pointer}.sibtn:hover{filter:brightness(1.08)}.sibtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sibtn{margin-left:auto;border:1.5px solid var(--acc);border-radius:18px;padding:6px 16px;font-weight:700;font-size:13.5px;color:#1E1712;background:var(--btn);cursor:pointer}.sibtn:hover{filter:brightness(1.08)}.sibtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .siov{position:fixed;inset:0;z-index:300;background:rgba(5,7,10,.74);display:flex;align-items:center;justify-content:center}.siov[hidden]{display:none}
 .siwin{width:min(1320px,95vw);height:92vh;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0B0E13;box-shadow:0 24px 70px rgba(0,0,0,.8)}.siwin.fs{width:100vw;height:100vh;border-radius:0;border:0}
 .siwin iframe{width:100%;height:100%;border:0;display:block}
@@ -417,6 +417,17 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
 .tags:has(> .disct:only-child:empty){display:none}
 .rail a.scn svg{stroke:#FFC043}
 .fxnote{margin:0 0 8px;font-size:12.5px}.fxnote.bad{color:#B3261E;font-weight:700}
+
+/* ---- D9q: calmer buttons; Files confirmation in place; scan window height follows its content ---- */
+.siwin{height:auto;max-height:92vh;transition:height .18s ease}.siwin.fs{max-height:none;height:100vh!important}
+@media (prefers-reduced-motion:reduce){.siwin{transition:none}}
+.edzone.ed #docReview{display:none}.edzone.ed #docReview.show{display:block}
+.edzone.ed .docin{margin:8px 0 4px;padding:10px 12px;border:2px solid #1A1D21;border-radius:10px;background:#FFF8E8}.edzone.ed .docin.del{border-color:#B3261E;background:#FDECEA}
+.edzone.ed .docin .rev{border:0;padding:0;margin:0;background:none}.edzone.ed .docin p{margin:0 0 8px;font-size:13.5px}
+.edzone.ed.ed .pane.docs .docin .btn,.edzone.ed.ed .pane.docs #docReview .btn{margin-right:8px;color:#1A1D21!important;background:#fff;border:1.5px solid #6B747E!important;border-radius:18px;padding:7px 16px;font-weight:700;opacity:1}
+.edzone.ed.ed .pane.docs .docin .btn.go,.edzone.ed.ed .pane.docs #docReview .btn.go{background:var(--btn);border-color:var(--btn2)!important;color:#1E1005!important}.edzone.ed.ed .pane.docs .docin.del .btn.go{background:#B3261E;border-color:#8C1D18!important;color:#fff!important}
+.edzone.ed .docin .btn:disabled{opacity:.55}
+.edzone.ed .dgrp.pend .dgh [data-docadd]{display:none}
 
 /* ---- the classic app's own stylesheet, scoped to the editor inside the application page (generated by scope_css.py) ---- */
 .edzone.ed{--ink:#1A1D21; --muted:#4A525B; --line:#C9CED4; --soft:#E3E6EA; --bg:#F4F5F6; --blue:#17457A; --blue-bg:#E6EEF7;
@@ -1026,7 +1037,7 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
 .edzone.ed.ed .edBtns{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#2A1A10;color:#FFC48A;border:0;font-size:12.5px}
 .edzone.ed.ed .edBtns>span{flex:1;color:#FFC48A}
 .edzone.ed.ed .btn{height:36px;min-height:0;padding:0 16px;border-radius:18px;border:1.5px solid #FFC48A;background:none;color:#FFE9CF;font:700 13px "Public Sans",sans-serif;cursor:pointer}
-.edzone.ed.ed .btn.go{border:0;background:linear-gradient(180deg,#FFC043,#FF8A1F);color:#1E1005}
+.edzone.ed.ed .btn.go{border:0;background:var(--btn);color:#1E1005}
 .edzone.ed.ed .btn:disabled{opacity:.45;cursor:not-allowed}
 .edzone.ed.ed .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* review panel */
@@ -3118,7 +3129,7 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
   // classic app (index.html) by build_dash.py: settings, sign-in, reading the applications, the forms and the field rows,
   // the flags, and the farm and field polygons. Nothing here writes to ArcGIS Online.
   // =====================================================================================================================
-  const D_BUILD = "D9p", D_DATE = "27 Nov 2026", CLASSIC = "classic.html";
+  const D_BUILD = "D9q", D_DATE = "28 Nov 2026", CLASSIC = "classic.html";
   const SCOL = ["#E4572E", "#F0A202", "#9BC53D", "#1B8A5A", "#0B7C8A", "#2A4FA8"];
   const sn = (k, cls) => '<i class="n' + (cls ? " " + cls : "") + '" style="--c:' + SCOL[k - 1] + '">' + k + "</i>";
   const filled = (v) => v != null && String(v).trim() !== "";
@@ -4300,7 +4311,7 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
     { k: "files", t: "Files", go: ["#/stages", "Go to Stages"],
       intro: "The PDF files attached to an application: the application packet, the signed agreement, the cost verification packet and others.",
       steps: [["Open the files", "On an application, click <b>Files</b> under the six steps. The files are grouped by kind."],
-        ["Attach a file", "Click <b>Attach</b> on the right group, choose the PDF, and confirm. The app uploads it and checks that it arrived."],
+        ["Attach a file", "Click <b>Attach</b> on the right group and choose the PDF. <b>Confirm and upload</b> and <b>Cancel</b> appear in that same group, where the Attach button was. The app uploads the file and checks that it arrived. A delete is confirmed the same way, under the file."],
         ["Open or delete", "<b>Open</b> shows a file; <b>Delete</b> removes it after a confirmation and cannot be undone."]],
       tip: "Only PDF files can be attached. Files can be attached and deleted on a closed application too. The four program documents are never attached automatically: print or save one as PDF, then attach it if the district wants it kept with the application." },
     { k: "explore", t: "Explore: farms, fields, ranking and funding", go: ["#/explore", "Go to Explore"],
@@ -4314,6 +4325,7 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
       steps: [["Choose the application", "On <b>Reports</b>, pick the application. A document is offered once its stage is reached; otherwise the page says what it waits for."],
         ["Preview", "<b>Preview, print or Word file</b> shows the document on Letter pages. A red line at the top names any value that is still empty on the record."],
         ["Print or download", "<b>Print</b> sends it to the printer or saves it as a PDF; <b>Download Word file</b> gives a copy you can edit."],
+        ["Map on the summary", "The Application Summary carries a drawing of the farm from the fields layer, with this application's fields filled and labelled with their treated acres. It is in the preview, the printout and the PDF; the Word file has a line pointing to it."],
         ["Whole pages", "When the last page would hold only a few lines, the document is set slightly smaller so it ends on a full page. The Word file keeps Word's own page layout."],
         ["Values the documents print", "The applicant's courtesy title, name and address (1 Intake › Contact details), the letter date, signing days and approver (3 Approval) carry a <b>red star</b> while empty, and their side tab a red dot. Each stage also lists what its document would print blank."],
         ["Written ≠ calculated", "Where a figure written on the application differs from what the app calculates (score, tons, number of fields, acres, amount paid), a purple <b>≠</b> box lists it at the top of every stage, a tag marks the card on Stages, and the Application Summary and Cost Verification Form print it in a marked box. The Approval Letter and Agreement, which go to the applicant, show it only above the preview."]],
@@ -4847,6 +4859,18 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
     IMP.steps.slice(IMP.at).forEach((s) => { s.skippedStep = true; }); IMP.at = IMP.steps.length; renderSheet(); impFinish();
   });
 
+  // ---- D9q (28 Nov): the scan window is only as tall as what it shows ----
+  // The window's page (scan-import.html, same site) fills whatever height it is given, so its needed height is measured from its parts:
+  // everything above and below the scrolling middle, plus the middle's own content. Re-measured while the window is open; full screen is left alone.
+  function siFit() { try { const win = $("siWin"), fr = siFrame(); if (!SI.open || !win || !fr || win.classList.contains("fs")) { if (win) win.style.height = ""; return; }
+      const doc = fr.contentDocument, main = doc && doc.getElementById("main"); if (!main || !doc.body) return;
+      let fixed = 0; for (const el of doc.body.children) { if (el === main || el.hidden) continue; const cs = fr.contentWindow.getComputedStyle(el); if (cs.position === "fixed" || cs.position === "absolute" || cs.display === "none") continue; fixed += el.getBoundingClientRect().height; }
+      const mc = fr.contentWindow.getComputedStyle(main), last = main.lastElementChild; let inner = 0;
+      if (last) inner = last.getBoundingClientRect().bottom - main.getBoundingClientRect().top + main.scrollTop;
+      const need = Math.ceil(fixed + inner + parseFloat(mc.paddingTop || 0) * 0 + parseFloat(mc.paddingBottom || 0) + 6), max = Math.round(window.innerHeight * 0.92), h = Math.max(260, Math.min(max, need));
+      if (Math.abs((parseFloat(win.style.height) || 0) - h) > 3) win.style.height = h + "px"; } catch (e) { /* the window is still loading */ } }
+  setInterval(() => { if (SI.open) siFit(); }, 350); window.addEventListener("resize", siFit);
+
   // =====================================================================================================================
   // D9n (26 Nov): what is written on the application against what the app calculates; the printed documents; the values
   // the Approval Letter and the Agreement print. All of it is the Dashboard's own code: the copied documents (PR) are not
@@ -4910,7 +4934,7 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
         if (k === "summary") { const awT = num(attr(r.a, "AwardedTotalScore")); if (awT != null) h = h.replace("<tr><td>TOTAL APPLICATION SCORE</td>", "<tr><td>Awarded score (written on the paper ranking)</td><td class=\"r\"><b>" + esc(fmt(awT)) + "</b></td></tr><tr><td>TOTAL APPLICATION SCORE (calculated)</td>"); }
       } catch (e) { console.warn("document adjustments", e); }
       return h; }; }
-  PR.css += ".band.disc{background:#FFF0C2;border:1.5pt solid #000;font-weight:normal;font-size:9.5pt}.band.disc b{font-weight:bold}.band.disc .dl{margin-top:2pt}.cvf .band.disc{margin-top:10pt}";
+  PR.css += ".smap{break-inside:avoid}.smap h2{margin-bottom:4pt}" + ".band.disc{background:#FFF0C2;border:1.5pt solid #000;font-weight:normal;font-size:9.5pt}.band.disc b{font-weight:bold}.band.disc .dl{margin-top:2pt}.cvf .band.disc{margin-top:10pt}";
   // the courtesy title and the state are printed by the letter too (the greeting is built from the courtesy title and the last name)
   { const need = PR.docs.letter.need, has = (f) => need.some(([, n]) => n === f); if (!has("Salutation")) need.push(["Courtesy title (Mr., Ms., …)", "Salutation"]); if (!has("StateAbr")) need.push(["State", "StateAbr"]); if (!has("LastName")) need.push(["Last name", "LastName"]);
     const an = PR.docs.agreement.need; if (!an.some(([, n]) => n === "StateAbr")) an.push(["State", "StateAbr"]); }
@@ -4931,6 +4955,9 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
       sheet();
       blocks.forEach(function (el) {
         cur.appendChild(el);
+        if (tall(cur) > limit && cur.children.length > 1 && el.className === "smap") {      // the farm map gives up height to stay on the sheet, down to 1.5 inches
+          var sv = el.querySelector("svg"), over = tall(cur) - limit, hNow = sv ? sv.getBoundingClientRect().height : 0;
+          if (sv && hNow - over - 3 >= 144) { sv.style.height = Math.floor((hNow - over - 3) / z) + "px"; sv.style.setProperty("--k", String(Math.min(2.2, hNow / (hNow - over - 3)))); if (tall(cur) <= limit) return; sv.style.height = ""; } }
         if (tall(cur) > limit && cur.children.length > 1) {
           var prev = el.previousElementSibling, carry = heading(prev) && cur.children.length > 2 ? prev : null, old = cur;
           sheet(); if (carry) cur.appendChild(carry); cur.appendChild(el);
@@ -5038,6 +5065,62 @@ dialog#prDlg{color:#1A1D21;background:#fff}dialog#prDlg .prhead{border-bottom-co
       const txt = (FORMFIX.tons ? "Approved tons default to the smaller of the tons requested and the tons from the soil tests; use the override switch for any other figure." : "! The requested-tons rule could not be applied to this form: the approved tons follow the soil tests only. Tell the administrator.") +
         (FORMFIX.letter ? " The letter date starts as today and can be changed straight away." : "");
       if (!p) { p = document.createElement("p"); p.className = "nrleg fxnote" + (FORMFIX.tons ? "" : " bad"); own.insertAdjacentElement("beforebegin", p); } if (p.textContent !== txt) p.textContent = txt; } catch (e) { console.warn("form note", e); } };
+    new MutationObserver(run).observe($("detail"), { childList: true, subtree: true }); }
+
+  // ---- 6. D9q (28 Nov): a map of the farm on the Application Summary, with the application's fields highlighted ----
+  // Drawn from the field polygons as a plain outline drawing (no background imagery), so it prints sharply and needs nothing from the network.
+  // The Word file cannot hold the drawing; it carries one line saying where the map is.
+  const PAPER = { word: false };
+  function summaryMap(r) {
+    const farm = F.farmNo ? normFarm(r.a[F.farmNo]) : ""; if (!farm || !MAPS.fields || !MAPS.fields.length) return "";
+    const polys = MAPS.fields.filter((f) => (f.farm === farm || f.pre === farm) && f.g && f.g.rings && f.g.rings.length); if (!polys.length) return "";
+    const inc = new Map(); for (const x of fieldsOf(r).filter(included)) { const k = normKey(String(attr(x, "FieldNum") ?? "")); if (k) inc.set(k, x); }
+    const mine = polys.filter((f) => inc.has(f.key)); if (!mine.length) return "";
+    const farms = (MAPS.farms || []).filter((f) => f.farm === farm && f.g && f.g.rings);
+    const sr = polys[0].g.spatialReference || {}, geo = sr.isGeographic || sr.wkid === 4326 || sr.wkid === 4269;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const f of polys.concat(farms)) for (const ring of f.g.rings) for (const p of ring) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    if (!(x1 > x0) || !(y1 > y0)) return "";
+    const kx = geo ? Math.cos(((y0 + y1) / 2) * Math.PI / 180) : 1, W = 640, pad = 14, dw = (x1 - x0) * kx, dh = y1 - y0;
+    const H = Math.max(200, Math.min(330, Math.round((W - 2 * pad) * dh / dw) + 2 * pad)), sc = Math.min((W - 2 * pad) / dw, (H - 2 * pad) / dh), ox = (W - dw * sc) / 2, oy = (H - dh * sc) / 2;
+    const X = (x) => Math.round((ox + (x - x0) * kx * sc) * 10) / 10, Y = (y) => Math.round((oy + (y1 - y) * sc) * 10) / 10;
+    const path = (g) => g.rings.map((ring) => "M" + ring.map((p) => X(p[0]) + " " + Y(p[1])).join("L") + "Z").join("");
+    const mid = (g) => { let best = null, ba = 0; for (const ring of g.rings) { let a = 0, cx = 0, cy = 0; for (let i = 0; i < ring.length - 1; i++) { const c = ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]; a += c; cx += (ring[i][0] + ring[i + 1][0]) * c; cy += (ring[i][1] + ring[i + 1][1]) * c; }
+      if (Math.abs(a) > ba && a !== 0) { ba = Math.abs(a); best = [cx / (3 * a), cy / (3 * a)]; } } return best; };
+    let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" width="100%" style="display:block;border:0.75pt solid #000;background:#fff" role="img" aria-label="Map of the farm with the fields in this application highlighted">';
+    for (const f of farms) svg += '<path d="' + path(f.g) + '" fill="none" stroke="#000" stroke-width="1.6" stroke-dasharray="7 4"/>';
+    for (const f of polys) if (!inc.has(f.key)) svg += '<path d="' + path(f.g) + '" fill="#F4F4F4" stroke="#8A8A8A" stroke-width="0.8" fill-rule="evenodd"/>';
+    for (const f of mine) svg += '<path d="' + path(f.g) + '" fill="#F3B63F" stroke="#000" stroke-width="1.8" fill-rule="evenodd"/>';
+    for (const f of mine) { const c = mid(f.g); if (!c) continue; const x = inc.get(f.key), ac = num(attr(x, "TreatedAcresInField")), lab = esc(String(attr(x, "FieldNum") ?? f.suf)) + (ac != null ? " · " + esc(fmt(ac)) + " ac" : "");
+      svg += '<text x="' + X(c[0]) + '" y="' + (Y(c[1]) + 4) + '" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" style="font-size:calc(12px * var(--k, 1))" font-weight="bold" fill="#000" stroke="#fff" stroke-width="3" paint-order="stroke">' + lab + "</text>"; }
+    svg += "</svg>";
+    const off = [...inc.keys()].filter((k) => !mine.some((f) => f.key === k)).map((k) => String(attr(inc.get(k), "FieldNum")));
+    return '<div class="smap"><h2>Map of the farm</h2>' + svg + '<p class="small" style="margin:3pt 0 0"><span style="display:inline-block;width:10pt;height:8pt;background:#F3B63F;border:0.75pt solid #000;vertical-align:-1pt"></span> in this application (field · treated acres) &nbsp; <span style="display:inline-block;width:10pt;height:8pt;background:#F4F4F4;border:0.5pt solid #8A8A8A;vertical-align:-1pt"></span> other fields of the farm' + (farms.length ? " &nbsp; - - - farm boundary" : "") + ". Farm # " + esc(String(r.a[F.farmNo])) + "; drawn from the fields layer, north up." + (off.length ? " Not on the map: field " + esc(off.join(", ")) + "." : "") + "</p></div>";
+  }
+  { const d = PR.docs.summary, html2 = d.html.bind(d); d.html = function (r) { let h = html2(r);
+      try { const m = PAPER.word ? (summaryMap(r) ? '<p class="small"><i>Map of the farm with this application\'s fields: see the printed or PDF version of this summary (Preview, then Print).</i></p>' : "") : summaryMap(r);
+        if (m) { const at = h.indexOf("<h2>Ranking and approval</h2>"); h = at > 0 ? h.slice(0, at) + m + h.slice(at) : h.replace(/<\/div>\s*$/, m + "</div>"); } } catch (e) { console.warn("summary map", e); }
+      return h; };
+    const word0 = PR.word.bind(PR); PR.word = function (d0, r0) { PAPER.word = true; try { return word0(d0, r0); } finally { PAPER.word = false; } };
+    // the field shapes may not be read yet when a document is opened from Reports: read them first, then open
+    const prOpen1 = prOpen; prOpen = function (r, k) {      // eslint-disable-line no-func-assign
+      if (k !== "summary") return prOpen1(r, k); let done = false; const go = () => { if (done) return; done = true; prOpen1(r, k); };
+      try { Promise.resolve(loadPolygons()).then(go, go); setTimeout(go, 6000); } catch { go(); } }; }
+
+  // ---- 7. D9q: Files — the confirmation sits in the group (or beside the file) it belongs to ----
+  // The copied code writes its confirmation into one box at the top of the page (#docReview). That box is kept, hidden, and its content is shown
+  // where the user clicked: in place of the group's Attach button for an upload, under the file for a delete. The buttons are the copied ones
+  // (same data- attributes), so the copied handlers do the work.
+  { let busy = false; const run = () => { if (busy) return; busy = true; setTimeout(() => { busy = false; }, 0); try {
+      const src = $("docReview"), body = $("docBody"); if (!src || !body) return; const p = docUI.pending, old = body.querySelector(".docin");
+      const html = p ? src.innerHTML : "", key = p ? (p.type === "add" ? "a:" + p.group : "d:" + docFiles.indexOf(p.f)) : "";
+      if (old && (old.dataset.k !== key || old.dataset.h !== String(html.length) + (docUI.busy ? "b" : ""))) { const g = old.closest(".dgrp"); if (g) g.classList.remove("pend"); old.remove(); }
+      if (!p || body.querySelector(".docin")) return;
+      const anchor = p.type === "add" ? body.querySelector('[data-docadd="' + p.group + '"]') : body.querySelector('[data-docdel="' + docFiles.indexOf(p.f) + '"]'); if (!anchor) { src.classList.add("show"); return; } src.classList.remove("show");
+      const box = document.createElement("div"); box.className = "docin" + (p.type === "del" ? " del" : ""); box.dataset.k = key; box.dataset.h = String(html.length) + (docUI.busy ? "b" : ""); box.innerHTML = html;
+      const grp = anchor.closest(".dgrp"); if (p.type === "add") { grp.classList.add("pend"); anchor.closest(".dgh").insertAdjacentElement("afterend", box); } else anchor.closest(".dfile").insertAdjacentElement("afterend", box);
+      const b = box.querySelector("[data-docgo]"); if (b && !docUI.busy) b.focus({ preventScroll: true }); box.scrollIntoView({ block: "nearest" });
+    } catch (e) { console.warn("files confirmation", e); } };
     new MutationObserver(run).observe($("detail"), { childList: true, subtree: true }); }
 
   // ---- routes ----
