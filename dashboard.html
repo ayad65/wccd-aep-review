@@ -3195,7 +3195,7 @@ details.cbx{display:block;padding:0}
   // classic app (index.html) by build_dash.py: settings, sign-in, reading the applications, the forms and the field rows,
   // the flags, and the farm and field polygons. Nothing here writes to ArcGIS Online.
   // =====================================================================================================================
-  const D_BUILD = "D9z", D_DATE = "28 Nov 2026", CLASSIC = "classic.html";
+  const D_BUILD = "D10a", D_DATE = "28 Nov 2026", CLASSIC = "classic.html";
   const SCOL = ["#E4572E", "#F0A202", "#9BC53D", "#1B8A5A", "#0B7C8A", "#2A4FA8"];
   const sn = (k, cls) => '<i class="n' + (cls ? " " + cls : "") + '" style="--c:' + SCOL[k - 1] + '">' + k + "</i>";
   const filled = (v) => v != null && String(v).trim() !== "";
@@ -3346,7 +3346,7 @@ details.cbx{display:block;padding:0}
     const host = $("homeMap"); if (!host) return;
     await loadPolygons();
     const { MapCls, GraphicsLayer, G } = MAPS.mods;
-    const farmsL = new GraphicsLayer({ minScale: 150000 }), pinsL = new GraphicsLayer(), namesL = new GraphicsLayer({ minScale: 250000 }), hiL = new GraphicsLayer(), geo = {};
+    const farmsL = new GraphicsLayer({ minScale: 150000 }), pinsL = new GraphicsLayer(), namesL = new GraphicsLayer({ minScale: 250000 }), hiL = new GraphicsLayer(), geo = {}, farmG = {};
     const byFarm = new Map(MAPS.farms.map((f) => [f.farm, f])); let placed = 0; const off = [], seen = new Map(), usedFarms = new Set();
     list.forEach((m, i) => {
       const fno = F.farmNo ? normFarm(m.r.a[F.farmNo]) : "", farm = fno && byFarm.get(fno);
@@ -3354,7 +3354,7 @@ details.cbx{display:block;padding:0}
       const c = farm.g.extent.center, k = seen.get(fno) || 0; seen.set(fno, k + 1); usedFarms.add(fno);
       // several applications on one farm: fanned out a little so each stays clickable
       const geometry = { type: "point", x: c.x + k * 420, y: c.y - k * 260, spatialReference: farm.g.spatialReference || { wkid: 3857 } };
-      geo[i] = geometry;
+      geo[i] = geometry; farmG[i] = farm.g;
       pinsL.add(new G({ geometry, attributes: { mi: i }, symbol: { type: "picture-marker", url: pinUrl(m.d), width: 30, height: 30 } }));
       namesL.add(new G({ geometry, symbol: { type: "text", text: short(m.r.applicant, 28), color: "#fff", haloColor: [6, 9, 12, 0.92], haloSize: 2, font: { size: 10, weight: "bold" }, xoffset: 18, yoffset: -4, horizontalAlignment: "left" } }));
       placed++;
@@ -3364,7 +3364,8 @@ details.cbx{display:block;padding:0}
     const el = document.createElement("arcgis-map");
     el.map = new MapCls({ basemap: BASES[bmKind], layers: [farmsL, pinsL, namesL, hiL] });
     el.center = [-80.25, 40.19]; el.zoom = 10.6;
-    host.appendChild(el); HM = { el, list, geo, hiL, G };
+    host.appendChild(el); HM = { el, list, geo, farmG, hiL, G, home: null, zoomed: false, over: false };
+    host.addEventListener("mouseenter", () => { if (HM) { HM.over = true; clearTimeout(mapHome.t); } }); host.addEventListener("mouseleave", () => { if (HM) { HM.over = false; mapHomeSoon(); } });
     const note = $("mapNote");
     if (note) note.textContent = placed + " of " + list.length + " application" + (list.length === 1 ? "" : "s") + " on the map" + (off.length ? " · " + off.length + " without a farm on the map" : "") + " · zoom in to see names and farm outlines";
     const ready = () => { shade(el); };
@@ -3390,7 +3391,7 @@ details.cbx{display:block;padding:0}
       const ext = await county.queryExtent();
       // When the window is short the stage columns sit over the lower part of the map: the county is fitted into the part that stays visible.
       try { const b = $("board"), mr = host.getBoundingClientRect(); if (b) { const over = Math.max(0, Math.min(mr.bottom - b.getBoundingClientRect().top, mr.height * 0.6)); el.padding = { top: 0, left: 0, right: 0, bottom: Math.round(over) }; } } catch (e) { console.warn("map padding", e); }
-      if (ext && ext.extent && el.goTo) { const p = el.goTo(ext.extent.expand(1.04)); if (p && p.catch) p.catch(() => {}); }
+      if (ext && ext.extent && el.goTo) { const home = ext.extent.expand(1.04); if (HM && HM.el === el) HM.home = home.clone ? home.clone() : home; const p = el.goTo(home); if (p && p.catch) p.catch(() => {}); }
     } catch (e) { console.warn("county outline", e); }
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-bm]"); if (!b || !HM) return; bmKind = b.dataset.bm;
@@ -3423,10 +3424,28 @@ details.cbx{display:block;padding:0}
       const p = HM.el.goTo(e, { duration: 550 }); if (p && p.catch) p.catch(() => {});
     } catch (e) { console.warn("map fit", e); }
   }
+  // D10a: pointing at one application's card zooms the map, smoothly, to its farm (after a short wait, so sweeping over the cards does not make the
+  // map jump). When the pointer has left the cards for a moment the map goes back to the opening view of all applications; not while the pointer is
+  // on the map itself, so the farm can be looked at and its point clicked.
+  function mapZoomFarm(i) {
+    try { if (!HM || !HM.el || !HM.el.goTo) return; const g = HM.farmG && HM.farmG[i], pt = HM.geo[i]; if (!pt) return;
+      let e = g && g.extent && g.extent.clone ? g.extent.clone().expand(2.6) : null;
+      if (e && e.width < 2600) e = e.expand(2600 / Math.max(e.width, 1));
+      const p = HM.el.goTo(e || { target: pt, scale: 24000 }, { duration: 900, easing: "ease-in-out" }); HM.zoomed = true; if (p && p.catch) p.catch(() => {});
+    } catch (err) { console.warn("map zoom", err); } }
+  function mapHome() {
+    try { if (!HM || !HM.el || !HM.el.goTo || !HM.zoomed || HM.over) return; if (document.querySelector(".board .bc.hi")) return;
+      let e = HM.home; if (!e) { const pts = Object.values(HM.geo).filter(Boolean); if (!pts.length) return; e = pts; }
+      const p = HM.el.goTo(e, { duration: 900, easing: "ease-in-out" }); HM.zoomed = false; if (p && p.catch) p.catch(() => {});
+    } catch (err) { console.warn("map home", err); } }
+  function mapHomeSoon() { clearTimeout(mapHome.t); mapHome.t = setTimeout(mapHome, 1100); }
   function boardHi(idx, fromMap) {
     const set = new Set(idx.map(String));
     for (const c of document.querySelectorAll(".board .bc[data-mi]")) c.classList.toggle("hi", set.has(c.dataset.mi));
-    if (!fromMap) { mapHi(idx); clearTimeout(boardHi.t); if (idx.length) boardHi.t = setTimeout(() => mapFit(idx), 320); }
+    if (!fromMap) { mapHi(idx); clearTimeout(boardHi.t); clearTimeout(mapHome.t);
+      if (idx.length === 1) boardHi.t = setTimeout(() => mapZoomFarm(idx[0]), 380);       // one application: zoom in to its farm
+      else if (idx.length) boardHi.t = setTimeout(() => mapFit(idx), 320);                  // a whole stage: only make sure its points are in view
+      else mapHomeSoon(); }
   }
   // Find an application (as the classic view's search box): the cards that do not match are hidden, the matches are marked on the map, Enter opens a single match
   let stFindQ = "";
@@ -4353,7 +4372,7 @@ details.cbx{display:block;padding:0}
       intro: "Stages is the working page: every application on the map and in the column of its stage.",
       steps: [["Find an application", "Type part of an AEP ID or an applicant's name in the box beside the title; Enter opens a single match."],
         ["Read the columns", "Six numbered columns: <b>1 Intake</b>, <b>2 Ranking</b>, <b>3 Approval</b>, <b>4 Agreement</b>, <b>5 Costs</b>, <b>6 Closed</b>. A <b>red card</b> lists what the application still needs."],
-        ["Use the map with the columns", "Point at a card, or at a column's title, to see it on the map; the map moves when the farm is out of view. Point at a map point to see its card."],
+        ["Use the map with the columns", "Rest the pointer on a card and the map zooms in to that application's farm; move away and, after a moment, it returns to the view of all applications (it waits while your pointer is on the map, so you can look at the farm). Point at a column's title to see that stage's applications on the map. Point at a map point to see its card."],
         ["Open an application", "Click its card or its map point. The page opens at the application's current stage."],
         ["Warnings and notes at the top", "Warnings and notes (the three-year rule, written ≠ calculated, checks to look at, values that would print blank) each show as one line with a mark and a short title. Click the line, or its arrow, to open it; click again to close. A box you opened stays open while you work."],
         ["Move between its stages", "The six numbered steps on the left of the application page show each stage's values. <b>Show all fields, including the empty ones</b> lists the empty values too."],
