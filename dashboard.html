@@ -1155,7 +1155,7 @@ details.cbx{display:block;padding:0}
 <a href="#/reports" data-r="reports" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>Reports</a>
 <a href="#/help/backup" data-r="backup" title="Download a backup copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Backup</a>
 <a href="#/help" data-r="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.200-1.500 2.300M12 17v.5M12 3a9 9 0 100 18 9 9 0 000-18"/></svg>Help</a>
-<span class="sp"></span><a href="#/check" data-r="check" id="navCheck" class="adm" title="Data check (administrator)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 12l3 3 5-6"/></svg>Check</a><a href="https://claude.ai/artifact/H1aQ9ttDxk2syWdNBAbh3A" target="_blank" rel="noopener" class="adm scn" id="navScan" title="Open Scan intake in a new tab (administrator)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M4 16v3h3M17 19h3v-3M3 12h18"/></svg>Scan ↗</a><a href="classic.html" class="cl adm" id="navClassic" title="Switch to the classic view (administrator)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>Classic</a></nav>
+<span class="sp"></span><a href="research.html" class="adm" id="navRes" title="Research pages: read-only summaries, map, tables and downloads without personal information" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 3h8M7.5 15h9"/></svg>Research</a><a href="#/check" data-r="check" id="navCheck" class="adm" title="Data check (administrator)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 12l3 3 5-6"/></svg>Check</a><a href="https://claude.ai/artifact/H1aQ9ttDxk2syWdNBAbh3A" target="_blank" rel="noopener" class="adm scn" id="navScan" title="Open Scan intake in a new tab (administrator)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M4 16v3h3M17 19h3v-3M3 12h18"/></svg>Scan ↗</a><a href="classic.html" class="cl adm" id="navClassic" title="Switch to the classic view (administrator)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>Classic</a></nav>
 <main>
   <div class="util"><span id="user">Not signed in</span><button type="button" id="signOut" hidden>Sign out</button></div>
   <div id="status" role="status">Signing in and reading the applications…</div>
@@ -3201,7 +3201,8 @@ details.cbx{display:block;padding:0}
   // classic app (index.html) by build_dash.py: settings, sign-in, reading the applications, the forms and the field rows,
   // the flags, and the farm and field polygons. Nothing here writes to ArcGIS Online.
   // =====================================================================================================================
-  const D_BUILD = "D10b", D_DATE = "7 Dec 2026", CLASSIC = "classic.html";
+  const RESEARCH_FOR_STAFF = false;      // true shows the Research button to every staff member (Yasser, 7 Dec: only the administrator for now; the research views must then be shared with WCCD Editors too)
+  const D_BUILD = "D10c", D_DATE = "7 Dec 2026", CLASSIC = "classic.html";
   const SCOL = ["#E4572E", "#F0A202", "#9BC53D", "#1B8A5A", "#0B7C8A", "#2A4FA8"];
   const sn = (k, cls) => '<i class="n' + (cls ? " " + cls : "") + '" style="--c:' + SCOL[k - 1] + '">' + k + "</i>";
   const filled = (v) => v != null && String(v).trim() !== "";
@@ -5312,10 +5313,22 @@ details.cbx{display:block;padding:0}
   document.addEventListener("change", (e) => { if (e.target.id !== "fySel") return; fyPick = e.target.value; try { sessionStorage.setItem("wccdDashFy", fyPick); } catch { /* ignore */ } dRoute(); });
   // Data check is shown only to the administrator: the owner of the web map the app reads.
   // Check and Classic are for the administrator (the owner of the web map) only; nothing else on these pages leads to the classic view
-  try { const adm = !!(webmap.portalItem && webmap.portalItem.owner && webmap.portalItem.owner === portalRef.user.username); $("navCheck").hidden = !adm; $("navClassic").hidden = !adm; $("navScan").hidden = !adm; } catch { $("navCheck").hidden = true; $("navClassic").hidden = true; $("navScan").hidden = true; }
+  try { const adm = !!(webmap.portalItem && webmap.portalItem.owner && webmap.portalItem.owner === portalRef.user.username); $("navCheck").hidden = !adm; $("navClassic").hidden = !adm; $("navScan").hidden = !adm; $("navRes").hidden = !(adm || RESEARCH_FOR_STAFF); } catch { $("navCheck").hidden = true; $("navClassic").hidden = true; $("navScan").hidden = true; }
   $("status").hidden = true;
   window.addEventListener("hashchange", dRoute);
   dRoute();
+</script>
+<script type="module">
+  // D10c (K8): a researcher cannot read the staff web map, so this page cannot start for them. Once sign-in has finished, a user who
+  // cannot find the staff web map but can open the research view is taken to the Research pages. Staff are never moved.
+  (async () => { try { const PORTAL = "https://clarion.maps.arcgis.com", MAP = "WCCD AEP Review (EB)", VIEW = "1f0fab99aff443aca2a800e3ad492583";
+    const t0 = Date.now(); while (!(window.$arcgis && window.$arcgis.import)) { if (Date.now() - t0 > 30000) return; await new Promise((r) => setTimeout(r, 150)); }
+    const [esriId, Portal, PortalItem] = await $arcgis.import(["@arcgis/core/identity/IdentityManager.js", "@arcgis/core/portal/Portal.js", "@arcgis/core/portal/PortalItem.js"]);
+    let ok = false; for (let i = 0; i < 150 && !ok; i++) { try { await esriId.checkSignInStatus(PORTAL + "/sharing"); ok = true; } catch { await new Promise((r) => setTimeout(r, 400)); } } if (!ok) return;
+    const portal = new Portal({ url: PORTAL }); await portal.load();
+    const res = await portal.queryItems({ query: 'title:"' + MAP + '" AND type:"Web Map"', num: 20 }); if (res.results.some((i) => i.title === MAP)) return;
+    const it = new PortalItem({ id: VIEW, portal }); await it.load(); window.location.replace("research.html");
+  } catch (e) { console.warn("research forward", e); } })();
 </script>
 </body>
 </html>
